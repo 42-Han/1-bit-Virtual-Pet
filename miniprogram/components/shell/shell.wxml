@@ -1,44 +1,91 @@
 <view class="shell">
+  <!-- 顶部品牌区 -->
+  <view class="brand-bar">
+    <view class="brand-line" />
+    <view class="brand-text-block">
+      <text class="brand-title">AMBER · 01</text>
+      <text class="brand-subtitle">SPECIMEN INCUBATOR · v1.0</text>
+    </view>
+    <view class="brand-line" />
+    <view class="brand-power-led" />
+  </view>
+
+  <!-- 顶部贴纸条 -->
   <view class="sticker-bar">
     <text class="sticker-text">SAMPLE-047  ·  BATCH #B-12</text>
     <text class="sticker-text-warn">⚠ BIOHAZARD</text>
   </view>
 
-  <view class="screen-area">
-    <view class="led {{ledAlert ? 'led-alert' : ''}}" />
-    <view class="indicators">
-      <view class="ind {{indicators.hunger ? 'ind-on' : ''}}">🍖</view>
-      <view class="ind {{indicators.sleepy ? 'ind-on' : ''}}">💤</view>
-      <view class="ind {{indicators.warning ? 'ind-warn' : ''}}">⚠</view>
-      <view class="ind {{indicators.message ? 'ind-on' : ''}}">✉</view>
+  <!-- 屏幕区域 -->
+  <view class="screen-frame">
+    <view class="screen-inner">
+      <view class="led {{ledAlert ? 'led-alert' : ''}}" />
+      <slot name="screen" />
+      <view class="scanlines" />
     </view>
-    <slot name="screen" />
   </view>
 
+  <!-- 状态指示槽（标签 + 方形状态灯） -->
+  <view class="indicators">
+    <view class="ind-cell">
+      <text class="ind-label">HUNGRY</text>
+      <view class="ind-light {{indicators.hunger ? 'ind-on' : ''}}" />
+    </view>
+    <view class="ind-cell">
+      <text class="ind-label">SLEEPY</text>
+      <view class="ind-light {{indicators.sleepy ? 'ind-on' : ''}}" />
+    </view>
+    <view class="ind-cell">
+      <text class="ind-label">ALERT</text>
+      <view class="ind-light ind-light-warn {{indicators.warning ? 'ind-warn' : ''}}" />
+    </view>
+    <view class="ind-cell">
+      <text class="ind-label">MSG</text>
+      <view class="ind-light {{indicators.message ? 'ind-on' : ''}}" />
+    </view>
+  </view>
+
+  <!-- 扬声器格栅 -->
+  <view class="speaker-grille">
+    <view class="grille-dot" wx:for="{{12}}" wx:key="*this" />
+  </view>
+
+  <!-- 按钮行 -->
   <view class="button-row">
     <view class="btn {{pressedKey === 'A' ? 'btn-pressed' : ''}}"
           data-key="A"
           bindtouchstart="handlePress"
           bindtouchend="handleRelease"
           bindtouchcancel="handleRelease">
-      <view class="btn-cap" />
-      <text class="btn-label">A · 选择</text>
+      <view class="btn-cap">
+        <text class="btn-letter">A</text>
+      </view>
+      <text class="btn-label">SELECT</text>
     </view>
     <view class="btn {{pressedKey === 'B' ? 'btn-pressed' : ''}}"
           data-key="B"
           bindtouchstart="handlePress"
           bindtouchend="handleRelease"
           bindtouchcancel="handleRelease">
-      <view class="btn-cap" />
-      <text class="btn-label">B · 确认</text>
+      <view class="btn-cap">
+        <text class="btn-letter">B</text>
+      </view>
+      <text class="btn-label">CONFIRM</text>
     </view>
     <view class="btn {{pressedKey === 'C' ? 'btn-pressed' : ''}}"
           data-key="C"
           bindtouchstart="handlePress"
           bindtouchend="handleRelease"
           bindtouchcancel="handleRelease">
-      <view class="btn-cap" />
-      <text class="btn-label">C · 返回</text>
+      <view class="btn-cap">
+        <text class="btn-letter">C</text>
+      </view>
+      <text class="btn-label">BACK</text>
     </view>
+  </view>
+
+  <!-- 底部品牌脚标 -->
+  <view class="footer-mark">
+    <text class="footer-text">PROJECT AMBER · MADE FOR HUMANS</text>
   </view>
 </view>

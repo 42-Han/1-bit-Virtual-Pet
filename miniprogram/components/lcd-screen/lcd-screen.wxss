@@ -1,12 +1,9 @@
 .lcd {
   width: 100%;
   height: 100%;
-  background: #9BA888;
-  border-radius: 8rpx;
-  overflow: hidden;
+  background: transparent; /* 外壳的 .screen-inner 已经提供了 LCD 底色和阴影 */
   position: relative;
-  /* 屏幕底色噪点感（轻微） */
-  box-shadow: inset 0 0 0 2rpx rgba(46, 61, 42, 0.1);
+  overflow: hidden;
 }
 
 .lcd-canvas {

@@ -1,148 +1,337 @@
+/* ============================================
+   外壳主体 — 米白塑料 + 深棕装饰条 + 厚实阴影
+   ============================================ */
 .shell {
-  width: 640rpx;
-  height: 1100rpx;
-  background: linear-gradient(180deg, #EFE8D6 0%, #DCD4C0 100%);
-  border-radius: 60rpx;
+  width: 660rpx;
+  height: 1180rpx;
+  background:
+    linear-gradient(180deg, #F2EBD9 0%, #E0D8C2 50%, #D2C9B0 100%);
+  border-radius: 36rpx;
   box-shadow:
-    0 20rpx 40rpx rgba(0,0,0,0.4),
-    inset 0 4rpx 0 rgba(255,255,255,0.6),
-    inset 0 -4rpx 0 rgba(0,0,0,0.1);
-  padding: 40rpx;
+    /* 外阴影 = 立体下沉感 */
+    0 30rpx 60rpx rgba(0,0,0,0.5),
+    0 10rpx 20rpx rgba(0,0,0,0.3),
+    /* 内高光 = 塑料反光 */
+    inset 0 4rpx 0 rgba(255,255,255,0.85),
+    inset 0 -6rpx 0 rgba(0,0,0,0.15),
+    inset 4rpx 0 6rpx rgba(255,255,255,0.3),
+    inset -4rpx 0 6rpx rgba(0,0,0,0.1);
+  padding: 28rpx 36rpx 36rpx 36rpx;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   position: relative;
 }
 
-/* 顶部贴纸条 */
+/* ============================================
+   顶部品牌区 — 横线 + 标题 + 横线 + 电源灯
+   ============================================ */
+.brand-bar {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  margin-bottom: 16rpx;
+  padding: 0 8rpx;
+}
+
+.brand-line {
+  flex: 1;
+  height: 2rpx;
+  background: linear-gradient(90deg, transparent, #6B5D45 30%, #6B5D45 70%, transparent);
+}
+
+.brand-text-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4rpx;
+}
+
+.brand-title {
+  font-family: "SF Mono", "Consolas", monospace;
+  font-size: 28rpx;
+  font-weight: 700;
+  letter-spacing: 4rpx;
+  color: #4A3F2C;
+  text-shadow: 0 1rpx 0 rgba(255,255,255,0.6);
+}
+
+.brand-subtitle {
+  font-family: "SF Mono", "Consolas", monospace;
+  font-size: 16rpx;
+  letter-spacing: 2rpx;
+  color: #8C7E60;
+}
+
+.brand-power-led {
+  width: 14rpx;
+  height: 14rpx;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #6BCB77, #2D8C42);
+  box-shadow:
+    0 0 8rpx 2rpx rgba(107, 203, 119, 0.8),
+    inset 0 1rpx 1rpx rgba(255,255,255,0.6),
+    inset 0 -1rpx 2rpx rgba(0,0,0,0.4);
+}
+
+/* ============================================
+   贴纸条
+   ============================================ */
 .sticker-bar {
-  height: 60rpx;
-  background: rgba(255,255,255,0.4);
-  border-radius: 8rpx;
-  padding: 0 20rpx;
+  height: 56rpx;
+  background:
+    repeating-linear-gradient(
+      45deg,
+      rgba(255,255,255,0.3),
+      rgba(255,255,255,0.3) 4rpx,
+      rgba(255,250,235,0.5) 4rpx,
+      rgba(255,250,235,0.5) 8rpx
+    );
+  border-radius: 6rpx;
+  padding: 0 24rpx;
   display: flex;
   align-items: center;
   justify-content: space-between;
   font-family: "SF Mono", "Consolas", monospace;
-  font-size: 20rpx;
-  color: #6B6258;
-  border: 1rpx dashed rgba(107, 98, 88, 0.3);
+  font-size: 22rpx;
+  letter-spacing: 1rpx;
+  color: #5C5142;
+  border: 1rpx dashed rgba(74, 63, 44, 0.4);
+  box-shadow: inset 0 1rpx 2rpx rgba(0,0,0,0.1);
 }
 
 .sticker-text-warn {
-  color: #D44C3D;
+  color: #C84030;
+  font-weight: 600;
 }
 
-/* 屏幕区域（含状态灯 + slot 给 lcd-screen） */
-.screen-area {
-  margin-top: 30rpx;
+/* ============================================
+   屏幕区 — 深棕外框 + 内嵌灰绿屏幕 + 扫描线
+   ============================================ */
+.screen-frame {
+  margin-top: 18rpx;
   flex: 1;
-  background: #6F6856;
-  border-radius: 30rpx;
-  padding: 24rpx;
-  position: relative;
+  background: linear-gradient(180deg, #4A3D2A 0%, #3A2F20 100%);
+  border-radius: 22rpx;
+  padding: 18rpx;
   box-shadow:
-    inset 0 4rpx 12rpx rgba(0,0,0,0.5),
-    0 2rpx 0 rgba(255,255,255,0.4);
-  min-height: 700rpx;
+    inset 0 6rpx 16rpx rgba(0,0,0,0.7),
+    0 4rpx 0 rgba(255,255,255,0.5),
+    0 -2rpx 4rpx rgba(0,0,0,0.2);
+  min-height: 620rpx;
+  position: relative;
+}
+
+.screen-inner {
+  width: 100%;
+  height: 100%;
+  background: #88a08a;
+  border-radius: 8rpx;
+  position: relative;
+  overflow: hidden;
+  box-shadow:
+    inset 0 0 24rpx rgba(46, 61, 42, 0.4),
+    inset 0 0 0 2rpx rgba(46, 61, 42, 0.2);
 }
 
 .led {
   position: absolute;
-  top: 18rpx;
-  right: 18rpx;
+  top: 14rpx;
+  right: 14rpx;
   width: 16rpx;
   height: 16rpx;
-  background: #5A5145;
+  background: #4A4035;
   border-radius: 50%;
-  box-shadow: inset 0 2rpx 2rpx rgba(0,0,0,0.5);
+  box-shadow:
+    inset 0 2rpx 2rpx rgba(0,0,0,0.6),
+    0 0 4rpx rgba(0,0,0,0.3);
+  z-index: 3;
 }
 
-/* 按钮行 */
-.button-row {
-  margin-top: 40rpx;
+.led-alert {
+  background: #E84B3D;
+  box-shadow:
+    0 0 14rpx 4rpx rgba(232, 75, 61, 0.7),
+    inset 0 2rpx 2rpx rgba(255,255,255,0.4);
+  animation: led-breathe 1.4s ease-in-out infinite;
+}
+
+@keyframes led-breathe {
+  0%, 100% { box-shadow: 0 0 8rpx 2rpx rgba(232, 75, 61, 0.5), inset 0 2rpx 2rpx rgba(255,255,255,0.4); }
+  50% { box-shadow: 0 0 22rpx 8rpx rgba(232, 75, 61, 1), inset 0 2rpx 2rpx rgba(255,255,255,0.4); }
+}
+
+/* CRT 扫描线 */
+.scanlines {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0,0,0,0) 0,
+    rgba(0,0,0,0) 2rpx,
+    rgba(0,0,0,0.06) 2rpx,
+    rgba(0,0,0,0.06) 4rpx
+  );
+  z-index: 2;
+}
+
+/* ============================================
+   状态指示槽 — 标签 + 方形状态灯
+   ============================================ */
+.indicators {
+  margin-top: 22rpx;
   display: flex;
   justify-content: space-around;
   align-items: center;
+  padding: 14rpx 16rpx;
+  background: linear-gradient(180deg, rgba(0,0,0,0.06), rgba(0,0,0,0));
+  border-radius: 8rpx;
+}
+
+.ind-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.ind-label {
+  font-family: "SF Mono", "Consolas", monospace;
+  font-size: 18rpx;
+  letter-spacing: 2rpx;
+  color: #6B5D45;
+  font-weight: 600;
+}
+
+.ind-light {
+  width: 22rpx;
+  height: 22rpx;
+  background: #5A5145;
+  border-radius: 3rpx;
+  box-shadow:
+    inset 0 2rpx 3rpx rgba(0,0,0,0.5),
+    0 1rpx 0 rgba(255,255,255,0.6);
+  transition: background 200ms, box-shadow 200ms;
+}
+
+.ind-on {
+  background: #6BCB77;
+  box-shadow:
+    0 0 10rpx 2rpx rgba(107, 203, 119, 0.7),
+    inset 0 1rpx 2rpx rgba(255,255,255,0.5);
+}
+
+.ind-warn {
+  background: #E84B3D;
+  box-shadow:
+    0 0 10rpx 2rpx rgba(232, 75, 61, 0.8),
+    inset 0 1rpx 2rpx rgba(255,255,255,0.4);
+  animation: ind-blink 0.9s infinite;
+}
+
+@keyframes ind-blink {
+  0%, 50%, 100% { opacity: 1; }
+  25%, 75% { opacity: 0.35; }
+}
+
+/* ============================================
+   扬声器格栅
+   ============================================ */
+.speaker-grille {
+  margin-top: 18rpx;
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 8rpx;
+  padding: 6rpx 24rpx;
+  justify-content: center;
+}
+
+.grille-dot {
+  width: 8rpx;
+  height: 8rpx;
+  border-radius: 50%;
+  background: #6B5D45;
+  box-shadow:
+    inset 0 1rpx 1rpx rgba(0,0,0,0.6),
+    0 1rpx 0 rgba(255,255,255,0.4);
+}
+
+/* ============================================
+   按钮 — 方形圆角键帽 + 凹陷顶面 + 厚实底座
+   ============================================ */
+.button-row {
+  margin-top: 22rpx;
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-end;
 }
 
 .btn {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12rpx;
+  gap: 10rpx;
 }
 
 .btn-cap {
-  width: 100rpx;
+  width: 130rpx;
   height: 100rpx;
-  border-radius: 50%;
-  background: linear-gradient(180deg, #DCD4C0 0%, #B8B099 100%);
+  border-radius: 14rpx;
+  background:
+    linear-gradient(180deg, #F0E8D2 0%, #DCD2B8 60%, #C4B89A 100%);
   box-shadow:
-    0 6rpx 0 #9C9483,
-    0 8rpx 12rpx rgba(0,0,0,0.2),
-    inset 0 2rpx 0 rgba(255,255,255,0.6);
+    /* 底座深阴影 */
+    0 8rpx 0 #8C7E60,
+    0 12rpx 16rpx rgba(0,0,0,0.4),
+    /* 顶面凹陷 */
+    inset 0 3rpx 0 rgba(255,255,255,0.85),
+    inset 0 -2rpx 4rpx rgba(0,0,0,0.15),
+    inset 0 6rpx 12rpx rgba(0,0,0,0.04);
+  display: flex;
+  align-items: center;
+  justify-content: center;
   transition: transform 80ms, box-shadow 80ms;
 }
 
-.btn-label {
-  font-size: 20rpx;
-  color: #6B6258;
+.btn-letter {
   font-family: "SF Mono", "Consolas", monospace;
+  font-size: 36rpx;
+  font-weight: 700;
+  color: #4A3F2C;
+  text-shadow: 0 1rpx 0 rgba(255,255,255,0.7);
+}
+
+.btn-label {
+  font-family: "SF Mono", "Consolas", monospace;
+  font-size: 20rpx;
+  letter-spacing: 2rpx;
+  color: #5C5142;
+  font-weight: 600;
 }
 
 .btn-pressed .btn-cap {
-  transform: translateY(6rpx);
+  transform: translateY(8rpx);
   box-shadow:
-    0 0 0 #9C9483,
+    0 0 0 #8C7E60,
     0 2rpx 4rpx rgba(0,0,0,0.3),
-    inset 0 2rpx 6rpx rgba(0,0,0,0.2);
-  background: linear-gradient(180deg, #C4BCA8 0%, #A89F89 100%);
+    inset 0 3rpx 8rpx rgba(0,0,0,0.25),
+    inset 0 -2rpx 0 rgba(255,255,255,0.4);
+  background: linear-gradient(180deg, #C4B89A 0%, #B0A688 100%);
 }
 
-.indicators {
-  position: absolute;
-  top: 14rpx;
-  left: 24rpx;
-  right: 60rpx;
-  display: flex;
-  justify-content: space-around;
-  gap: 24rpx;
-  z-index: 2;
+/* ============================================
+   底部品牌脚标
+   ============================================ */
+.footer-mark {
+  margin-top: 18rpx;
+  text-align: center;
 }
 
-.ind {
-  font-size: 24rpx;
-  opacity: 0.18;
-  filter: grayscale(100%);
-  transition: opacity 200ms, filter 200ms;
-}
-
-.ind-on {
-  opacity: 1;
-  filter: none;
-}
-
-.ind-warn {
-  opacity: 1;
-  filter: none;
-  animation: ind-blink 1s infinite;
-}
-
-@keyframes ind-blink {
-  0%, 50%, 100% { opacity: 1; }
-  25%, 75% { opacity: 0.3; }
-}
-
-.led-alert {
-  background: #D44C3D;
-  box-shadow:
-    0 0 12rpx 4rpx rgba(212, 76, 61, 0.6),
-    inset 0 2rpx 2rpx rgba(0,0,0,0.3);
-  animation: led-breathe 1.4s ease-in-out infinite;
-}
-
-@keyframes led-breathe {
-  0%, 100% { box-shadow: 0 0 6rpx 2rpx rgba(212, 76, 61, 0.4), inset 0 2rpx 2rpx rgba(0,0,0,0.3); }
-  50% { box-shadow: 0 0 18rpx 6rpx rgba(212, 76, 61, 0.9), inset 0 2rpx 2rpx rgba(0,0,0,0.3); }
+.footer-text {
+  font-family: "SF Mono", "Consolas", monospace;
+  font-size: 16rpx;
+  letter-spacing: 3rpx;
+  color: #8C7E60;
+  opacity: 0.8;
 }

@@ -49,21 +49,28 @@ Component({
       const ctx = this._ctx;
       const w = this._cssWidth;
       const h = this._cssHeight;
-      // 清屏（用 LCD 底色）
-      ctx.fillStyle = '#9BA888';
+      // 清屏（与外壳 .screen-inner 同色保持视觉连续）
+      ctx.fillStyle = '#88a08a';
       ctx.fillRect(0, 0, w, h);
 
-      // 测试色块：方块在中间上下跳动
       ctx.fillStyle = '#2E3D2A';
-      const size = 20;
+
+      // 顶部状态栏
+      ctx.font = 'bold 16px "SF Mono", monospace';
+      ctx.fillText('AMBER · 01', 14, 24);
+      ctx.font = '12px "SF Mono", monospace';
+      ctx.fillText('READY', w - 60, 24);
+
+      // 中央测试方块（更大，更明显）
+      const size = 56;
       const x = w / 2 - size / 2;
       const yBase = h / 2 - size / 2;
-      const y = yBase + Math.sin(this._frame / 20) * 20;
+      const y = yBase + Math.sin(this._frame / 24) * 18;
       ctx.fillRect(x, y, size, size);
 
-      // 标识画面活着
-      ctx.font = '10px monospace';
-      ctx.fillText(`frame: ${this._frame}`, 8, 16);
+      // 底部叙事行
+      ctx.font = '13px "SF Mono", monospace';
+      ctx.fillText(`> frame ${this._frame}`, 14, h - 14);
     }
   }
 });
