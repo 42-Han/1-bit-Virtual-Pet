@@ -90,3 +90,12 @@
   color: #6B6258;
   font-family: "SF Mono", "Consolas", monospace;
 }
+
+.btn-pressed .btn-cap {
+  transform: translateY(6rpx);
+  box-shadow:
+    0 0 0 #9C9483,
+    0 2rpx 4rpx rgba(0,0,0,0.3),
+    inset 0 2rpx 6rpx rgba(0,0,0,0.2);
+  background: linear-gradient(180deg, #C4BCA8 0%, #A89F89 100%);
+}

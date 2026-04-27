@@ -1,9 +1,16 @@
+const bus = require('../../utils/event-bus');
+
 Page({
-  data: {},
-  onLoad() {
-    console.log('[main] onLoad');
+  data: {
+    lastButton: ''
   },
-  onShow() {
-    console.log('[main] onShow');
+  onLoad() {
+    this._handler = ({ key }) => {
+      this.setData({ lastButton: `按下 ${key}` });
+    };
+    bus.on('button:press', this._handler);
+  },
+  onUnload() {
+    bus.off('button:press', this._handler);
   }
 });

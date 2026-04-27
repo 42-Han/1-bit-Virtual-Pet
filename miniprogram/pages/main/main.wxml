@@ -1,5 +1,5 @@
 <view class="page">
   <shell>
-    <view slot="screen" class="screen-placeholder">LCD 屏幕占位</view>
+    <view slot="screen" class="screen-placeholder">{{lastButton || 'LCD 屏幕占位'}}</view>
   </shell>
 </view>

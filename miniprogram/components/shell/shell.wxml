@@ -10,15 +10,27 @@
   </view>
 
   <view class="button-row">
-    <view class="btn" data-key="A">
+    <view class="btn {{pressedKey === 'A' ? 'btn-pressed' : ''}}"
+          data-key="A"
+          bindtouchstart="handlePress"
+          bindtouchend="handleRelease"
+          bindtouchcancel="handleRelease">
       <view class="btn-cap" />
       <text class="btn-label">A · 选择</text>
     </view>
-    <view class="btn" data-key="B">
+    <view class="btn {{pressedKey === 'B' ? 'btn-pressed' : ''}}"
+          data-key="B"
+          bindtouchstart="handlePress"
+          bindtouchend="handleRelease"
+          bindtouchcancel="handleRelease">
       <view class="btn-cap" />
       <text class="btn-label">B · 确认</text>
     </view>
-    <view class="btn" data-key="C">
+    <view class="btn {{pressedKey === 'C' ? 'btn-pressed' : ''}}"
+          data-key="C"
+          bindtouchstart="handlePress"
+          bindtouchend="handleRelease"
+          bindtouchcancel="handleRelease">
       <view class="btn-cap" />
       <text class="btn-label">C · 返回</text>
     </view>
