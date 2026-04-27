@@ -1,0 +1,16 @@
+.lcd {
+  width: 100%;
+  height: 100%;
+  background: #9BA888;
+  border-radius: 8rpx;
+  overflow: hidden;
+  position: relative;
+  /* 屏幕底色噪点感（轻微） */
+  box-shadow: inset 0 0 0 2rpx rgba(46, 61, 42, 0.1);
+}
+
+.lcd-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
