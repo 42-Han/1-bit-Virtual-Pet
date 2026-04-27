@@ -4,3 +4,4 @@ node_modules/
 miniprogram_npm/
 .cache/
 coverage/
+.claude/
