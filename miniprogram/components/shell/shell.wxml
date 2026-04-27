@@ -1,0 +1,26 @@
+<view class="shell">
+  <view class="sticker-bar">
+    <text class="sticker-text">SAMPLE-047  ·  BATCH #B-12</text>
+    <text class="sticker-text-warn">⚠ BIOHAZARD</text>
+  </view>
+
+  <view class="screen-area">
+    <view class="led" />
+    <slot name="screen" />
+  </view>
+
+  <view class="button-row">
+    <view class="btn" data-key="A">
+      <view class="btn-cap" />
+      <text class="btn-label">A · 选择</text>
+    </view>
+    <view class="btn" data-key="B">
+      <view class="btn-cap" />
+      <text class="btn-label">B · 确认</text>
+    </view>
+    <view class="btn" data-key="C">
+      <view class="btn-cap" />
+      <text class="btn-label">C · 返回</text>
+    </view>
+  </view>
+</view>

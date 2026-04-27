@@ -1,3 +1,5 @@
 <view class="page">
-  <view class="placeholder">外壳即将出现在这里</view>
+  <shell>
+    <view slot="screen" class="screen-placeholder">LCD 屏幕占位</view>
+  </shell>
 </view>
