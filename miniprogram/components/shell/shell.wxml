@@ -5,7 +5,13 @@
   </view>
 
   <view class="screen-area">
-    <view class="led" />
+    <view class="led {{ledAlert ? 'led-alert' : ''}}" />
+    <view class="indicators">
+      <view class="ind {{indicators.hunger ? 'ind-on' : ''}}">🍖</view>
+      <view class="ind {{indicators.sleepy ? 'ind-on' : ''}}">💤</view>
+      <view class="ind {{indicators.warning ? 'ind-warn' : ''}}">⚠</view>
+      <view class="ind {{indicators.message ? 'ind-on' : ''}}">✉</view>
+    </view>
     <slot name="screen" />
   </view>
 
