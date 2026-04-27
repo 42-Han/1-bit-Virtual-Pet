@@ -297,38 +297,38 @@
   font-weight: 600;
 }
 
-/* —— A 选择：蓝色塑料 —— */
+/* —— A 选择：橄榄苔绿（中性，循环切换） —— */
 .btn-blue .btn-cap {
-  background: linear-gradient(180deg, #A6CFE5 0%, #7BB0CE 60%, #5790B5 100%);
+  background: linear-gradient(180deg, #B5BC8F 0%, #939B6E 55%, #6F7551 100%);
   box-shadow:
-    0 8rpx 0 #3F6E8F,
+    0 8rpx 0 #4F5638,
     0 12rpx 16rpx rgba(0,0,0,0.4),
-    inset 0 3rpx 0 rgba(255,255,255,0.7),
+    inset 0 3rpx 0 rgba(255,255,255,0.55),
     inset 0 -2rpx 4rpx rgba(0,0,0,0.2);
 }
-.btn-blue .btn-letter { color: #1F3F58; }
+.btn-blue .btn-letter { color: #2E3320; }
 
-/* —— B 确认：琥珀黄塑料 —— */
+/* —— B 确认：砖红赤陶（最暖最醒目，主功能键） —— */
 .btn-amber .btn-cap {
-  background: linear-gradient(180deg, #F5D688 0%, #E5BB60 60%, #C99A3A 100%);
+  background: linear-gradient(180deg, #D08571 0%, #B05E48 55%, #884330 100%);
   box-shadow:
-    0 8rpx 0 #8C6A1F,
-    0 12rpx 16rpx rgba(0,0,0,0.4),
-    inset 0 3rpx 0 rgba(255,255,255,0.7),
+    0 8rpx 0 #5E2918,
+    0 12rpx 18rpx rgba(0,0,0,0.45),
+    inset 0 3rpx 0 rgba(255,255,255,0.55),
     inset 0 -2rpx 4rpx rgba(0,0,0,0.2);
 }
-.btn-amber .btn-letter { color: #5C3F0A; }
+.btn-amber .btn-letter { color: #3D1308; }
 
-/* —— C 返回：红色塑料 —— */
+/* —— C 返回：灰青蓝（冷色克制，取消） —— */
 .btn-red .btn-cap {
-  background: linear-gradient(180deg, #E89A8B 0%, #D8705E 60%, #B0473A 100%);
+  background: linear-gradient(180deg, #98ABB0 0%, #768D94 55%, #56727A 100%);
   box-shadow:
-    0 8rpx 0 #7A2F25,
+    0 8rpx 0 #3A535B,
     0 12rpx 16rpx rgba(0,0,0,0.4),
-    inset 0 3rpx 0 rgba(255,255,255,0.7),
+    inset 0 3rpx 0 rgba(255,255,255,0.55),
     inset 0 -2rpx 4rpx rgba(0,0,0,0.2);
 }
-.btn-red .btn-letter { color: #4A140C; }
+.btn-red .btn-letter { color: #1E3338; }
 
 /* 按下态：所有按钮共享，深色阴影变化 */
 .btn-pressed .btn-cap {
