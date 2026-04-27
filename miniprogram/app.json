@@ -1,0 +1,9 @@
+{
+  "pages": ["pages/main/main"],
+  "window": {
+    "navigationStyle": "custom",
+    "backgroundColor": "#1A1814",
+    "backgroundTextStyle": "light"
+  },
+  "style": "v2"
+}
