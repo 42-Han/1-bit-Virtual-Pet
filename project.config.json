@@ -1,0 +1,20 @@
+{
+  "miniprogramRoot": "miniprogram/",
+  "projectname": "one-bit-virtual-pet",
+  "description": "1-bit Virtual Pet",
+  "appid": "touristappid",
+  "setting": {
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "minified": false,
+    "newFeature": true,
+    "babelSetting": {
+      "ignore": [],
+      "disablePlugins": [],
+      "outputPath": ""
+    }
+  },
+  "compileType": "miniprogram",
+  "libVersion": "3.0.0"
+}
