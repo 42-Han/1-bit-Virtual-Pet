@@ -2,18 +2,15 @@
   <!-- 顶部品牌区 -->
   <view class="brand-bar">
     <view class="brand-line" />
-    <view class="brand-text-block">
-      <text class="brand-title">AMBER · 01</text>
-      <text class="brand-subtitle">SPECIMEN INCUBATOR · v1.0</text>
-    </view>
+    <text class="brand-title">琥 珀</text>
     <view class="brand-line" />
     <view class="brand-power-led" />
   </view>
 
   <!-- 顶部贴纸条 -->
   <view class="sticker-bar">
-    <text class="sticker-text">SAMPLE-047  ·  BATCH #B-12</text>
-    <text class="sticker-text-warn">⚠ BIOHAZARD</text>
+    <text class="sticker-text">样本 047 · 批次 B-12</text>
+    <text class="sticker-text-warn">⚠ 生物危害</text>
   </view>
 
   <!-- 屏幕区域 -->
@@ -25,22 +22,22 @@
     </view>
   </view>
 
-  <!-- 状态指示槽（标签 + 方形状态灯） -->
+  <!-- 状态指示槽：单色 SVG 图标 + 状态灯 -->
   <view class="indicators">
     <view class="ind-cell">
-      <text class="ind-label">HUNGRY</text>
+      <view class="ind-icon icon-food" />
       <view class="ind-light {{indicators.hunger ? 'ind-on' : ''}}" />
     </view>
     <view class="ind-cell">
-      <text class="ind-label">SLEEPY</text>
+      <view class="ind-icon icon-sleep" />
       <view class="ind-light {{indicators.sleepy ? 'ind-on' : ''}}" />
     </view>
     <view class="ind-cell">
-      <text class="ind-label">ALERT</text>
-      <view class="ind-light ind-light-warn {{indicators.warning ? 'ind-warn' : ''}}" />
+      <view class="ind-icon icon-warn" />
+      <view class="ind-light {{indicators.warning ? 'ind-warn' : ''}}" />
     </view>
     <view class="ind-cell">
-      <text class="ind-label">MSG</text>
+      <view class="ind-icon icon-mail" />
       <view class="ind-light {{indicators.message ? 'ind-on' : ''}}" />
     </view>
   </view>
@@ -50,9 +47,9 @@
     <view class="grille-dot" wx:for="{{12}}" wx:key="*this" />
   </view>
 
-  <!-- 按钮行 -->
+  <!-- 按钮行 — 三色圆形塑料按键 -->
   <view class="button-row">
-    <view class="btn {{pressedKey === 'A' ? 'btn-pressed' : ''}}"
+    <view class="btn btn-blue {{pressedKey === 'A' ? 'btn-pressed' : ''}}"
           data-key="A"
           bindtouchstart="handlePress"
           bindtouchend="handleRelease"
@@ -60,9 +57,9 @@
       <view class="btn-cap">
         <text class="btn-letter">A</text>
       </view>
-      <text class="btn-label">SELECT</text>
+      <text class="btn-label">选择</text>
     </view>
-    <view class="btn {{pressedKey === 'B' ? 'btn-pressed' : ''}}"
+    <view class="btn btn-amber {{pressedKey === 'B' ? 'btn-pressed' : ''}}"
           data-key="B"
           bindtouchstart="handlePress"
           bindtouchend="handleRelease"
@@ -70,9 +67,9 @@
       <view class="btn-cap">
         <text class="btn-letter">B</text>
       </view>
-      <text class="btn-label">CONFIRM</text>
+      <text class="btn-label">确认</text>
     </view>
-    <view class="btn {{pressedKey === 'C' ? 'btn-pressed' : ''}}"
+    <view class="btn btn-red {{pressedKey === 'C' ? 'btn-pressed' : ''}}"
           data-key="C"
           bindtouchstart="handlePress"
           bindtouchend="handleRelease"
@@ -80,12 +77,7 @@
       <view class="btn-cap">
         <text class="btn-letter">C</text>
       </view>
-      <text class="btn-label">BACK</text>
+      <text class="btn-label">返回</text>
     </view>
-  </view>
-
-  <!-- 底部品牌脚标 -->
-  <view class="footer-mark">
-    <text class="footer-text">PROJECT AMBER · MADE FOR HUMANS</text>
   </view>
 </view>

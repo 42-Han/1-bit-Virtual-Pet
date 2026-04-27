@@ -1,5 +1,5 @@
 /* ============================================
-   外壳主体 — 米白塑料 + 深棕装饰条 + 厚实阴影
+   外壳主体 — 米白塑料 + 厚实立体阴影
    ============================================ */
 .shell {
   width: 660rpx;
@@ -8,15 +8,13 @@
     linear-gradient(180deg, #F2EBD9 0%, #E0D8C2 50%, #D2C9B0 100%);
   border-radius: 36rpx;
   box-shadow:
-    /* 外阴影 = 立体下沉感 */
     0 30rpx 60rpx rgba(0,0,0,0.5),
     0 10rpx 20rpx rgba(0,0,0,0.3),
-    /* 内高光 = 塑料反光 */
     inset 0 4rpx 0 rgba(255,255,255,0.85),
     inset 0 -6rpx 0 rgba(0,0,0,0.15),
     inset 4rpx 0 6rpx rgba(255,255,255,0.3),
     inset -4rpx 0 6rpx rgba(0,0,0,0.1);
-  padding: 28rpx 36rpx 36rpx 36rpx;
+  padding: 32rpx 36rpx 36rpx 36rpx;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -29,8 +27,8 @@
 .brand-bar {
   display: flex;
   align-items: center;
-  gap: 16rpx;
-  margin-bottom: 16rpx;
+  gap: 20rpx;
+  margin-bottom: 18rpx;
   padding: 0 8rpx;
 }
 
@@ -40,32 +38,17 @@
   background: linear-gradient(90deg, transparent, #6B5D45 30%, #6B5D45 70%, transparent);
 }
 
-.brand-text-block {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4rpx;
-}
-
 .brand-title {
-  font-family: "SF Mono", "Consolas", monospace;
-  font-size: 28rpx;
+  font-size: 44rpx;
   font-weight: 700;
-  letter-spacing: 4rpx;
+  letter-spacing: 8rpx;
   color: #4A3F2C;
-  text-shadow: 0 1rpx 0 rgba(255,255,255,0.6);
-}
-
-.brand-subtitle {
-  font-family: "SF Mono", "Consolas", monospace;
-  font-size: 16rpx;
-  letter-spacing: 2rpx;
-  color: #8C7E60;
+  text-shadow: 0 1rpx 0 rgba(255,255,255,0.7), 0 2rpx 4rpx rgba(0,0,0,0.1);
 }
 
 .brand-power-led {
-  width: 14rpx;
-  height: 14rpx;
+  width: 16rpx;
+  height: 16rpx;
   border-radius: 50%;
   background: radial-gradient(circle at 30% 30%, #6BCB77, #2D8C42);
   box-shadow:
@@ -92,7 +75,6 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-family: "SF Mono", "Consolas", monospace;
   font-size: 22rpx;
   letter-spacing: 1rpx;
   color: #5C5142;
@@ -177,14 +159,14 @@
 }
 
 /* ============================================
-   状态指示槽 — 标签 + 方形状态灯
+   状态指示槽 — 单色 SVG 图标 + 状态灯
    ============================================ */
 .indicators {
   margin-top: 22rpx;
   display: flex;
   justify-content: space-around;
   align-items: center;
-  padding: 14rpx 16rpx;
+  padding: 16rpx 16rpx;
   background: linear-gradient(180deg, rgba(0,0,0,0.06), rgba(0,0,0,0));
   border-radius: 8rpx;
 }
@@ -193,22 +175,41 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8rpx;
+  gap: 10rpx;
 }
 
-.ind-label {
-  font-family: "SF Mono", "Consolas", monospace;
-  font-size: 18rpx;
-  letter-spacing: 2rpx;
-  color: #6B5D45;
-  font-weight: 600;
+.ind-icon {
+  width: 40rpx;
+  height: 40rpx;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 100% 100%;
+  opacity: 0.85;
+}
+
+/* 单色 SVG 图标（深褐色 #5C5142，与标签同色调） */
+
+.icon-food {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%235C5142'><path d='M3 11h18a1 1 0 0 1 1 1v1a9 9 0 0 1-9 9h-2a9 9 0 0 1-9-9v-1a1 1 0 0 1 1-1zm5-7c.6 0 1 .4 1 1v3H7V5c0-.6.4-1 1-1zm4 0c.6 0 1 .4 1 1v3h-2V5c0-.6.4-1 1-1zm4 0c.6 0 1 .4 1 1v3h-2V5c0-.6.4-1 1-1z'/></svg>");
+}
+
+.icon-sleep {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%235C5142'><path d='M21 13a9 9 0 1 1-10-10 7 7 0 0 0 10 10z'/></svg>");
+}
+
+.icon-warn {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%235C5142'><path d='M12 2 1 22h22L12 2zm0 6 7 12H5l7-12zm-1 5h2v4h-2v-4zm0 5h2v2h-2v-2z'/></svg>");
+}
+
+.icon-mail {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%235C5142'><path d='M2 5h20v14H2V5zm2 2v.5l8 5 8-5V7H4zm0 2.4V17h16V9.4l-8 5-8-5z'/></svg>");
 }
 
 .ind-light {
-  width: 22rpx;
-  height: 22rpx;
+  width: 24rpx;
+  height: 24rpx;
   background: #5A5145;
-  border-radius: 3rpx;
+  border-radius: 4rpx;
   box-shadow:
     inset 0 2rpx 3rpx rgba(0,0,0,0.5),
     0 1rpx 0 rgba(255,255,255,0.6);
@@ -218,14 +219,14 @@
 .ind-on {
   background: #6BCB77;
   box-shadow:
-    0 0 10rpx 2rpx rgba(107, 203, 119, 0.7),
+    0 0 12rpx 3rpx rgba(107, 203, 119, 0.8),
     inset 0 1rpx 2rpx rgba(255,255,255,0.5);
 }
 
 .ind-warn {
   background: #E84B3D;
   box-shadow:
-    0 0 10rpx 2rpx rgba(232, 75, 61, 0.8),
+    0 0 12rpx 3rpx rgba(232, 75, 61, 0.85),
     inset 0 1rpx 2rpx rgba(255,255,255,0.4);
   animation: ind-blink 0.9s infinite;
 }
@@ -244,7 +245,6 @@
   grid-template-columns: repeat(12, 1fr);
   gap: 8rpx;
   padding: 6rpx 24rpx;
-  justify-content: center;
 }
 
 .grille-dot {
@@ -258,10 +258,10 @@
 }
 
 /* ============================================
-   按钮 — 方形圆角键帽 + 凹陷顶面 + 厚实底座
+   按钮 — 三色圆形塑料按键
    ============================================ */
 .button-row {
-  margin-top: 22rpx;
+  margin-top: 28rpx;
   display: flex;
   justify-content: space-around;
   align-items: flex-end;
@@ -271,23 +271,13 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10rpx;
+  gap: 12rpx;
 }
 
 .btn-cap {
   width: 130rpx;
-  height: 100rpx;
-  border-radius: 14rpx;
-  background:
-    linear-gradient(180deg, #F0E8D2 0%, #DCD2B8 60%, #C4B89A 100%);
-  box-shadow:
-    /* 底座深阴影 */
-    0 8rpx 0 #8C7E60,
-    0 12rpx 16rpx rgba(0,0,0,0.4),
-    /* 顶面凹陷 */
-    inset 0 3rpx 0 rgba(255,255,255,0.85),
-    inset 0 -2rpx 4rpx rgba(0,0,0,0.15),
-    inset 0 6rpx 12rpx rgba(0,0,0,0.04);
+  height: 130rpx;
+  border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -295,43 +285,58 @@
 }
 
 .btn-letter {
-  font-family: "SF Mono", "Consolas", monospace;
-  font-size: 36rpx;
+  font-size: 44rpx;
   font-weight: 700;
-  color: #4A3F2C;
-  text-shadow: 0 1rpx 0 rgba(255,255,255,0.7);
+  text-shadow: 0 1rpx 0 rgba(255,255,255,0.5);
 }
 
 .btn-label {
-  font-family: "SF Mono", "Consolas", monospace;
-  font-size: 20rpx;
-  letter-spacing: 2rpx;
-  color: #5C5142;
+  font-size: 24rpx;
+  letter-spacing: 4rpx;
+  color: #4A3F2C;
   font-weight: 600;
 }
 
+/* —— A 选择：蓝色塑料 —— */
+.btn-blue .btn-cap {
+  background: linear-gradient(180deg, #A6CFE5 0%, #7BB0CE 60%, #5790B5 100%);
+  box-shadow:
+    0 8rpx 0 #3F6E8F,
+    0 12rpx 16rpx rgba(0,0,0,0.4),
+    inset 0 3rpx 0 rgba(255,255,255,0.7),
+    inset 0 -2rpx 4rpx rgba(0,0,0,0.2);
+}
+.btn-blue .btn-letter { color: #1F3F58; }
+
+/* —— B 确认：琥珀黄塑料 —— */
+.btn-amber .btn-cap {
+  background: linear-gradient(180deg, #F5D688 0%, #E5BB60 60%, #C99A3A 100%);
+  box-shadow:
+    0 8rpx 0 #8C6A1F,
+    0 12rpx 16rpx rgba(0,0,0,0.4),
+    inset 0 3rpx 0 rgba(255,255,255,0.7),
+    inset 0 -2rpx 4rpx rgba(0,0,0,0.2);
+}
+.btn-amber .btn-letter { color: #5C3F0A; }
+
+/* —— C 返回：红色塑料 —— */
+.btn-red .btn-cap {
+  background: linear-gradient(180deg, #E89A8B 0%, #D8705E 60%, #B0473A 100%);
+  box-shadow:
+    0 8rpx 0 #7A2F25,
+    0 12rpx 16rpx rgba(0,0,0,0.4),
+    inset 0 3rpx 0 rgba(255,255,255,0.7),
+    inset 0 -2rpx 4rpx rgba(0,0,0,0.2);
+}
+.btn-red .btn-letter { color: #4A140C; }
+
+/* 按下态：所有按钮共享，深色阴影变化 */
 .btn-pressed .btn-cap {
   transform: translateY(8rpx);
   box-shadow:
-    0 0 0 #8C7E60,
+    0 0 0 transparent,
     0 2rpx 4rpx rgba(0,0,0,0.3),
-    inset 0 3rpx 8rpx rgba(0,0,0,0.25),
+    inset 0 3rpx 8rpx rgba(0,0,0,0.3),
     inset 0 -2rpx 0 rgba(255,255,255,0.4);
-  background: linear-gradient(180deg, #C4B89A 0%, #B0A688 100%);
-}
-
-/* ============================================
-   底部品牌脚标
-   ============================================ */
-.footer-mark {
-  margin-top: 18rpx;
-  text-align: center;
-}
-
-.footer-text {
-  font-family: "SF Mono", "Consolas", monospace;
-  font-size: 16rpx;
-  letter-spacing: 3rpx;
-  color: #8C7E60;
-  opacity: 0.8;
+  filter: brightness(0.9);
 }

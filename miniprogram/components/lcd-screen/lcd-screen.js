@@ -55,11 +55,10 @@ Component({
 
       ctx.fillStyle = '#2E3D2A';
 
-      // 顶部状态栏
-      ctx.font = 'bold 16px "SF Mono", monospace';
-      ctx.fillText('AMBER · 01', 14, 24);
-      ctx.font = '12px "SF Mono", monospace';
-      ctx.fillText('READY', w - 60, 24);
+      // 顶部状态栏（中文）
+      ctx.font = 'bold 14px sans-serif';
+      ctx.fillText('Lv 1', 14, 22);
+      ctx.fillText('就绪', w - 50, 22);
 
       // 中央测试方块（更大，更明显）
       const size = 56;
@@ -69,8 +68,8 @@ Component({
       ctx.fillRect(x, y, size, size);
 
       // 底部叙事行
-      ctx.font = '13px "SF Mono", monospace';
-      ctx.fillText(`> frame ${this._frame}`, 14, h - 14);
+      ctx.font = '13px sans-serif';
+      ctx.fillText(`> 帧 ${this._frame}`, 14, h - 14);
     }
   }
 });
