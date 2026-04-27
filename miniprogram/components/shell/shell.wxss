@@ -4,22 +4,130 @@
 .shell {
   width: 660rpx;
   height: 1180rpx;
+  /* 多层渐变：主色 + 角落老化色斑 + 边缘暗角 */
   background:
-    linear-gradient(180deg, #F2EBD9 0%, #E0D8C2 50%, #D2C9B0 100%);
-  border-radius: 36rpx;
+    /* 角落褪色斑（局部偏黄/偏深） */
+    radial-gradient(circle at 12% 8%, rgba(160, 130, 70, 0.18), transparent 35%),
+    radial-gradient(circle at 88% 92%, rgba(80, 50, 20, 0.18), transparent 40%),
+    radial-gradient(circle at 90% 15%, rgba(255, 245, 220, 0.25), transparent 30%),
+    /* 暗角晕影 */
+    radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.18) 100%),
+    /* 主色调 */
+    linear-gradient(175deg, #F0E7D2 0%, #E2D8BD 30%, #D2C7A8 70%, #B8AC8C 100%);
+  border-radius: 38rpx;
   box-shadow:
-    0 30rpx 60rpx rgba(0,0,0,0.5),
-    0 10rpx 20rpx rgba(0,0,0,0.3),
-    inset 0 4rpx 0 rgba(255,255,255,0.85),
-    inset 0 -6rpx 0 rgba(0,0,0,0.15),
-    inset 4rpx 0 6rpx rgba(255,255,255,0.3),
-    inset -4rpx 0 6rpx rgba(0,0,0,0.1);
-  padding: 32rpx 36rpx 36rpx 36rpx;
+    /* 远投阴影：让设备真的"放在桌上" */
+    0 40rpx 80rpx rgba(0, 0, 0, 0.55),
+    0 16rpx 32rpx rgba(0, 0, 0, 0.35),
+    0 4rpx 8rpx rgba(0, 0, 0, 0.25),
+    /* 顶部高光（强光从上方打下） */
+    inset 0 6rpx 0 rgba(255, 255, 255, 0.9),
+    inset 0 12rpx 24rpx rgba(255, 255, 255, 0.4),
+    /* 底部深陷阴影 */
+    inset 0 -8rpx 0 rgba(0, 0, 0, 0.22),
+    inset 0 -20rpx 30rpx rgba(0, 0, 0, 0.12),
+    /* 左右两侧倒角 */
+    inset 6rpx 0 8rpx rgba(255, 255, 255, 0.35),
+    inset -6rpx 0 8rpx rgba(0, 0, 0, 0.18),
+    /* 内描边（模拟塑料壳的厚度边） */
+    inset 0 0 0 2rpx rgba(120, 100, 70, 0.15);
+  padding: 36rpx 40rpx 40rpx 40rpx;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   position: relative;
+  overflow: hidden;
 }
+
+/* 做旧色斑：不规则的污渍/磨损痕迹 */
+.patina {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 25% 35%, rgba(110, 80, 40, 0.08) 0, transparent 8%),
+    radial-gradient(circle at 78% 62%, rgba(120, 90, 50, 0.07) 0, transparent 6%),
+    radial-gradient(circle at 15% 78%, rgba(140, 100, 60, 0.06) 0, transparent 5%),
+    radial-gradient(circle at 85% 22%, rgba(100, 70, 30, 0.05) 0, transparent 4%);
+  border-radius: 38rpx;
+  z-index: 1;
+}
+
+/* 噪点纹理：极细的塑料颗粒感 */
+.grain {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(
+      45deg,
+      rgba(0, 0, 0, 0.015) 0,
+      rgba(0, 0, 0, 0.015) 1rpx,
+      transparent 1rpx,
+      transparent 3rpx
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(255, 255, 255, 0.012) 0,
+      rgba(255, 255, 255, 0.012) 1rpx,
+      transparent 1rpx,
+      transparent 3rpx
+    );
+  border-radius: 38rpx;
+  mix-blend-mode: overlay;
+  z-index: 1;
+}
+
+/* 内部内容层级提升到色斑/纹理之上 */
+.brand-bar,
+.sticker-bar,
+.screen-frame,
+.indicators,
+.speaker-grille,
+.button-row {
+  position: relative;
+  z-index: 2;
+}
+
+/* ============================================
+   四角螺丝 / 铆钉
+   ============================================ */
+.screw {
+  position: absolute;
+  width: 22rpx;
+  height: 22rpx;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #786850 0%, #4A3F2C 60%, #2E2616 100%);
+  box-shadow:
+    inset 0 2rpx 3rpx rgba(0, 0, 0, 0.7),
+    inset 0 -1rpx 1rpx rgba(255, 255, 255, 0.15),
+    0 1rpx 2rpx rgba(255, 255, 255, 0.4);
+  z-index: 3;
+}
+/* 螺丝十字凹槽 */
+.screw::before,
+.screw::after {
+  content: "";
+  position: absolute;
+  background: rgba(0, 0, 0, 0.5);
+  top: 50%;
+  left: 50%;
+}
+.screw::before {
+  width: 12rpx;
+  height: 1.5rpx;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+.screw::after {
+  width: 12rpx;
+  height: 1.5rpx;
+  transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+.screw-tl { top: 14rpx; left: 14rpx; }
+.screw-tr { top: 14rpx; right: 14rpx; }
+.screw-bl { bottom: 14rpx; left: 14rpx; }
+.screw-br { bottom: 14rpx; right: 14rpx; }
 
 /* ============================================
    顶部品牌区 — 横线 + 标题 + 横线 + 电源灯

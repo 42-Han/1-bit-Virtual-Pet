@@ -1,4 +1,14 @@
 <view class="shell">
+  <!-- 做旧色斑 + 纹理叠层 -->
+  <view class="patina" />
+  <view class="grain" />
+
+  <!-- 四角螺丝 / 铆钉 -->
+  <view class="screw screw-tl" />
+  <view class="screw screw-tr" />
+  <view class="screw screw-bl" />
+  <view class="screw screw-br" />
+
   <!-- 顶部品牌区 -->
   <view class="brand-bar">
     <view class="brand-line" />
