@@ -1,6 +1,0 @@
-<canvas
-  class="lcd-canvas"
-  type="2d"
-  id="lcd-canvas"
-  disable-scroll="true"
-  style="width:{{widthPx}}px;height:{{heightPx}}px;display:block;" />
