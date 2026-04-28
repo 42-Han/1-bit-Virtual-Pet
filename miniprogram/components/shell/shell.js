@@ -2,6 +2,9 @@ const { vibrate } = require('../../utils/vibrate');
 const bus = require('../../utils/event-bus');
 
 Component({
+  options: {
+    multipleSlots: true
+  },
   properties: {
     indicators: {
       type: Object,
