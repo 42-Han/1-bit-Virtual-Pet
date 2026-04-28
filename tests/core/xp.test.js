@@ -33,7 +33,7 @@ describe('gainExp', () => {
 
   test('多次升级一次跳多级', () => {
     const pet = basePet({ exp: 0 });
-    const r = gainExp(pet, 200, 'play');
+    const r = gainExp(pet, 200, 'explore');  // explore 无日上限
     expect(pet.level).toBe(4);
     expect(pet.exp).toBe(10);
     expect(r.leveledUp).toBe(true);
