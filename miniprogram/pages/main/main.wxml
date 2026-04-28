@@ -1,5 +1,7 @@
 <view class="page">
   <shell indicators="{{indicators}}" ledAlert="{{ledAlert}}">
-    <lcd-screen slot="screen" pet="{{pet}}" narration="{{narration}}" />
+    <view slot="screen" class="screen-host">
+      <lcd-screen pet="{{pet}}" narration="{{narration}}" />
+    </view>
   </shell>
 </view>

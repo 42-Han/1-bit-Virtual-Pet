@@ -5,3 +5,11 @@
   align-items: center;
   justify-content: center;
 }
+
+/* 包裹 lcd-screen 的 view，给一个明确尺寸供 Canvas 测量 */
+.screen-host {
+  width: 100%;
+  height: 100%;
+  display: block;
+  position: relative;
+}
