@@ -1,35 +1,87 @@
 const COLOR_PIXEL = '#2E3D2A';
 
 /**
- * 顶部状态条：Lv | 心 | 饱食条 | 能量条
+ * 心形像素 7×6，1-bit 经典 Tamagotchi 风
  */
-function drawStatusBar(ctx, pet, { x, y, width, height }) {
-  ctx.fillStyle = COLOR_PIXEL;
+const HEART_BITMAP = [
+  [0,1,1,0,1,1,0],
+  [1,1,1,1,1,1,1],
+  [1,1,1,1,1,1,1],
+  [0,1,1,1,1,1,0],
+  [0,0,1,1,1,0,0],
+  [0,0,0,1,0,0,0]
+];
 
-  // 等级
-  ctx.font = 'bold 12px sans-serif';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(`Lv ${pet.level}`, x + 4, y + height / 2);
+/**
+ * 食物碗图标 5×5（饱食条标识）
+ */
+const FOOD_ICON = [
+  [0,1,0,1,0],
+  [0,0,0,0,0],
+  [1,1,1,1,1],
+  [1,1,1,1,1],
+  [0,1,1,1,0]
+];
 
-  // 心数（health 100 = 3 颗，每 33% 一颗）
-  const hearts = Math.max(0, Math.min(3, Math.floor(pet.stats.health / 33) + (pet.stats.health % 33 > 0 ? 1 : 0)));
-  drawHearts(ctx, hearts, x + 56, y + height / 2 - 4, 8);
+/**
+ * 闪电图标 4×6（能量条标识）
+ */
+const BOLT_ICON = [
+  [0,1,1,1],
+  [0,1,1,0],
+  [1,1,1,1],
+  [1,1,1,0],
+  [0,1,1,0],
+  [0,1,0,0]
+];
 
-  // 饱食条
-  drawBar(ctx, pet.stats.hunger / 100, x + width - 96, y + 4, 44, height - 8);
-  // 能量条
-  drawBar(ctx, pet.stats.energy / 100, x + width - 48, y + 4, 44, height - 8);
-}
-
-function drawHearts(ctx, count, x, y, size) {
-  for (let i = 0; i < count; i++) {
-    ctx.fillRect(x + i * (size + 2), y, size, size);
+function drawPixelArt(ctx, bitmap, x, y, scale, color) {
+  ctx.fillStyle = color;
+  for (let row = 0; row < bitmap.length; row++) {
+    for (let col = 0; col < bitmap[row].length; col++) {
+      if (bitmap[row][col] === 1) {
+        ctx.fillRect(x + col * scale, y + row * scale, scale, scale);
+      }
+    }
   }
 }
 
-function drawBar(ctx, ratio, x, y, w, h) {
-  // 边框
+/**
+ * 顶部状态条布局：
+ *   Lv N | ♥♥♥（健康）| [碗] █████░（饱食）| [闪电] ███░░（能量）
+ *
+ * 健康 = 3 颗心，每 33% 一颗（满 100=3，小于 33=0）
+ */
+function drawStatusBar(ctx, pet, { x, y, width, height }) {
   ctx.fillStyle = COLOR_PIXEL;
+  ctx.font = 'bold 12px sans-serif';
+  ctx.textBaseline = 'middle';
+
+  const cy = y + height / 2;
+
+  // 等级
+  ctx.fillText(`Lv ${pet.level}`, x + 4, cy);
+
+  // 心数
+  const heartCount = Math.max(0, Math.min(3, Math.ceil(pet.stats.health / 33.34)));
+  for (let i = 0; i < heartCount; i++) {
+    drawPixelArt(ctx, HEART_BITMAP, x + 40 + i * 10, y + 4, 1.2, COLOR_PIXEL);
+  }
+
+  // 饱食：碗图标 + 进度条
+  const foodX = x + width - 110;
+  drawPixelArt(ctx, FOOD_ICON, foodX, y + 6, 1.2, COLOR_PIXEL);
+  drawBar(ctx, pet.stats.hunger / 100, foodX + 12, y + 5, 36, height - 10);
+
+  // 能量：闪电图标 + 进度条
+  const boltX = x + width - 56;
+  drawPixelArt(ctx, BOLT_ICON, boltX, y + 4, 1.2, COLOR_PIXEL);
+  drawBar(ctx, pet.stats.energy / 100, boltX + 8, y + 5, 36, height - 10);
+}
+
+function drawBar(ctx, ratio, x, y, w, h) {
+  ctx.fillStyle = COLOR_PIXEL;
+  // 边框
   ctx.fillRect(x, y, w, 1);
   ctx.fillRect(x, y + h - 1, w, 1);
   ctx.fillRect(x, y, 1, h);
@@ -39,9 +91,6 @@ function drawBar(ctx, ratio, x, y, w, h) {
   ctx.fillRect(x + 2, y + 2, fillW, h - 4);
 }
 
-/**
- * 底部叙事文字
- */
 function drawNarration(ctx, text, { x, y, maxWidth }) {
   ctx.fillStyle = COLOR_PIXEL;
   ctx.font = '13px sans-serif';
