@@ -69,9 +69,14 @@ Component({
       });
     },
     _startLoop() {
+      this._frameCount = 0;
+      console.log('[lcd-screen] starting render loop');
       const draw = () => {
         if (this._stopped) return;
         this._render();
+        this._frameCount++;
+        if (this._frameCount === 1) console.log('[lcd-screen] first frame rendered');
+        if (this._frameCount === 60) console.log('[lcd-screen] 60 frames rendered');
         this._canvas.requestAnimationFrame(draw);
       };
       this._canvas.requestAnimationFrame(draw);
@@ -80,19 +85,26 @@ Component({
       const ctx = this._ctx;
       const w = this._w;
       const h = this._h;
-      // 清屏（与外壳 .screen-inner 同色）
-      ctx.fillStyle = '#88a08a';
+      // 清屏（用红色证明 Canvas 在画 — 临时调试）
+      ctx.fillStyle = '#FF0000';
       ctx.fillRect(0, 0, w, h);
 
+      // 黑色对角线 + 大字"DEBUG"，无论 pet 是否存在都画
+      ctx.strokeStyle = '#000000';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(w, h);
+      ctx.moveTo(w, 0);
+      ctx.lineTo(0, h);
+      ctx.stroke();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 24px sans-serif';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('DEBUG', w / 2 - 40, h / 2);
+
       const pet = this.properties.pet;
-      if (!pet) {
-        // 没有 pet 数据时显示一个最小可见证明 Canvas 自身工作正常
-        ctx.fillStyle = COLOR_PIXEL;
-        ctx.font = '14px sans-serif';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('加载中…', w / 2 - 30, h / 2);
-        return;
-      }
+      if (!pet) return;
 
       // 顶部状态条
       drawStatusBar(ctx, pet, { x: 0, y: 0, width: w, height: 22 });
