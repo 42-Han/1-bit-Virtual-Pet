@@ -1,5 +1,27 @@
+const { drawBitmap } = require('../../render/sprite');
+const { frameAt } = require('../../render/animation');
+const { drawStatusBar, drawNarration, COLOR_PIXEL } = require('../../render/ui');
+const eggSprite = require('../../data/sprites/egg.json');
+const larvaSprite = require('../../data/sprites/larva.json');
+
+const SPRITES = {
+  egg: eggSprite,
+  larva: larvaSprite,
+  growth: larvaSprite,  // Plan 2 占位，后续替换
+  adult: larvaSprite    // Plan 2 占位
+};
+
 Component({
-  properties: {},
+  properties: {
+    pet: {
+      type: Object,
+      value: null
+    },
+    narration: {
+      type: String,
+      value: '它静静地呼吸着…'
+    }
+  },
   data: {},
   lifetimes: {
     ready() {
@@ -30,9 +52,9 @@ Component({
 
           this._canvas = canvas;
           this._ctx = ctx;
-          this._cssWidth = cssWidth;
-          this._cssHeight = cssHeight;
-          this._frame = 0;
+          this._w = cssWidth;
+          this._h = cssHeight;
+          this._startTime = Date.now();
           this._startLoop();
         });
     },
@@ -40,36 +62,46 @@ Component({
       const draw = () => {
         if (this._stopped) return;
         this._render();
-        this._frame++;
         this._canvas.requestAnimationFrame(draw);
       };
       this._canvas.requestAnimationFrame(draw);
     },
     _render() {
       const ctx = this._ctx;
-      const w = this._cssWidth;
-      const h = this._cssHeight;
-      // 清屏（与外壳 .screen-inner 同色保持视觉连续）
+      const w = this._w;
+      const h = this._h;
+      // 清屏（与外壳 .screen-inner 同色）
       ctx.fillStyle = '#88a08a';
       ctx.fillRect(0, 0, w, h);
 
-      ctx.fillStyle = '#2E3D2A';
+      const pet = this.properties.pet;
+      if (!pet) return;
 
-      // 顶部状态栏（中文）
-      ctx.font = 'bold 14px sans-serif';
-      ctx.fillText('Lv 1', 14, 22);
-      ctx.fillText('就绪', w - 50, 22);
+      // 顶部状态条
+      drawStatusBar(ctx, pet, { x: 0, y: 0, width: w, height: 22 });
 
-      // 中央测试方块（更大，更明显）
-      const size = 56;
-      const x = w / 2 - size / 2;
-      const yBase = h / 2 - size / 2;
-      const y = yBase + Math.sin(this._frame / 24) * 18;
-      ctx.fillRect(x, y, size, size);
+      // 中央 sprite
+      const sprite = SPRITES[pet.stage] || eggSprite;
+      const t = Date.now() - this._startTime;
+      const frame = frameAt(sprite, t);
+      const scale = Math.min(
+        Math.floor((w * 0.6) / sprite.width),
+        Math.floor((h * 0.55) / sprite.height)
+      );
+      const px = (w - sprite.width * scale) / 2;
+      const py = (h - sprite.height * scale) / 2;
+      drawBitmap(ctx, frame.bitmap, { x: px, y: py, scale, color: COLOR_PIXEL });
 
-      // 底部叙事行
-      ctx.font = '13px sans-serif';
-      ctx.fillText(`> 帧 ${this._frame}`, 14, h - 14);
+      // 蛋阶段：右下角显示已暖蛋次数
+      if (pet.stage === 'egg') {
+        ctx.font = '11px sans-serif';
+        ctx.fillStyle = COLOR_PIXEL;
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(`暖蛋 ${pet.eggTaps}/5`, w - 70, h - 30);
+      }
+
+      // 底部叙事
+      drawNarration(ctx, this.properties.narration, { x: 8, y: h - 14, maxWidth: w - 16 });
     }
   }
 });
