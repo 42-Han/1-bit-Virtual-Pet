@@ -1,7 +1,6 @@
-<view class="lcd">
-  <canvas
-    class="lcd-canvas"
-    type="2d"
-    id="lcd-canvas"
-    disable-scroll="true" />
-</view>
+<canvas
+  class="lcd-canvas"
+  type="2d"
+  id="lcd-canvas"
+  disable-scroll="true"
+  style="width:100%;height:100%;display:block;position:absolute;top:0;left:0;right:0;bottom:0;" />
