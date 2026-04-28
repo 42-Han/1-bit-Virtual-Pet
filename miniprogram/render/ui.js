@@ -13,19 +13,19 @@ const HEART_BITMAP = [
 ];
 
 /**
- * 食物碗图标 6×6（饱食条标识，碗 + 升腾蒸汽点）
+ * 食物碗图标 7×6（饱食条标识，碗 + 升腾蒸汽点）— 与心形同尺寸
  */
 const FOOD_ICON = [
-  [1,0,1,0,1,0],
-  [0,0,0,0,0,0],
-  [1,1,1,1,1,1],
-  [1,1,1,1,1,1],
-  [0,1,1,1,1,0],
-  [0,0,1,1,0,0]
+  [1,0,1,0,1,0,1],
+  [0,0,0,0,0,0,0],
+  [1,1,1,1,1,1,1],
+  [1,1,1,1,1,1,1],
+  [0,1,1,1,1,1,0],
+  [0,0,1,1,1,0,0]
 ];
 
 /**
- * 闪电图标 5×7（能量条标识，经典 Z 形折角）
+ * 闪电图标 5×6（能量条标识，紧凑 Z 形折角）— 与心形同高
  */
 const BOLT_ICON = [
   [0,0,1,1,1],
@@ -33,7 +33,6 @@ const BOLT_ICON = [
   [1,1,1,0,0],
   [1,1,1,1,1],
   [0,0,1,1,1],
-  [0,1,1,1,0],
   [0,1,1,0,0]
 ];
 
@@ -60,31 +59,35 @@ function drawStatusBar(ctx, pet, { x, y, width, height }) {
   ctx.textBaseline = 'middle';
 
   const cy = y + height / 2;
-  const heartScale = 2;
-  const iconScale = 2.5; // 图标整体放大
+  // 所有像素图标统一 scale，统一基线，确保对齐
+  const SCALE = 2;
+  const ICON_H = 6 * SCALE;            // 12px（心、碗、闪电都是 6 行高）
+  const iconTopY = y + (height - ICON_H) / 2;  // 垂直居中
+  const barH = ICON_H;
+  const barY = iconTopY;
 
   // 等级
   ctx.fillText(`Lv ${pet.level}`, x + 6, cy);
 
-  // 心数
+  // 心数（HEART 7×6）
+  const heartW = 7 * SCALE;
+  const heartGap = 4;
   const heartCount = Math.max(0, Math.min(3, Math.ceil(pet.stats.health / 33.34)));
   for (let i = 0; i < heartCount; i++) {
-    drawPixelArt(ctx, HEART_BITMAP, x + 50 + i * 18, y + 8, heartScale, COLOR_PIXEL);
+    drawPixelArt(ctx, HEART_BITMAP, x + 48 + i * (heartW + heartGap), iconTopY, SCALE, COLOR_PIXEL);
   }
 
-  // 饱食：碗图标 + 进度条（图标 6×6，scale 2.5 = 15×15 px）
-  const barH = height - 14;
-  const barY = y + 7;
-  const foodIconW = 6 * iconScale;
-  const foodX = x + width - 130;
-  drawPixelArt(ctx, FOOD_ICON, foodX, y + 8, iconScale, COLOR_PIXEL);
-  drawBar(ctx, pet.stats.hunger / 100, foodX + foodIconW + 4, barY, 38, barH);
+  // 饱食：碗图标 7×6 + 进度条
+  const foodIconW = 7 * SCALE;
+  const foodX = x + width - 122;
+  drawPixelArt(ctx, FOOD_ICON, foodX, iconTopY, SCALE, COLOR_PIXEL);
+  drawBar(ctx, pet.stats.hunger / 100, foodX + foodIconW + 3, barY, 36, barH);
 
-  // 能量：闪电图标 + 进度条（图标 5×7，scale 2.5 = 12.5×17.5 px）
-  const boltIconW = 5 * iconScale;
-  const boltX = x + width - 64;
-  drawPixelArt(ctx, BOLT_ICON, boltX, y + 6, iconScale, COLOR_PIXEL);
-  drawBar(ctx, pet.stats.energy / 100, boltX + boltIconW + 4, barY, 38, barH);
+  // 能量：闪电图标 5×6 + 进度条
+  const boltIconW = 5 * SCALE;
+  const boltX = x + width - 56;
+  drawPixelArt(ctx, BOLT_ICON, boltX, iconTopY, SCALE, COLOR_PIXEL);
+  drawBar(ctx, pet.stats.energy / 100, boltX + boltIconW + 3, barY, 36, barH);
 }
 
 function drawBar(ctx, ratio, x, y, w, h) {
