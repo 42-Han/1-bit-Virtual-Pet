@@ -1,8 +1,8 @@
 const { drawBitmap } = require('../../render/sprite');
 const { frameAt } = require('../../render/animation');
 const { drawStatusBar, drawNarration, COLOR_PIXEL } = require('../../render/ui');
-const eggSprite = require('../../data/sprites/egg.json');
-const larvaSprite = require('../../data/sprites/larva.json');
+const eggSprite = require('../../data/sprites/egg.js');
+const larvaSprite = require('../../data/sprites/larva.js');
 
 const SPRITES = {
   egg: eggSprite,
