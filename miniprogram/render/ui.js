@@ -13,26 +13,28 @@ const HEART_BITMAP = [
 ];
 
 /**
- * 食物碗图标 5×5（饱食条标识）
+ * 食物碗图标 6×6（饱食条标识，碗 + 升腾蒸汽点）
  */
 const FOOD_ICON = [
-  [0,1,0,1,0],
-  [0,0,0,0,0],
-  [1,1,1,1,1],
-  [1,1,1,1,1],
-  [0,1,1,1,0]
+  [1,0,1,0,1,0],
+  [0,0,0,0,0,0],
+  [1,1,1,1,1,1],
+  [1,1,1,1,1,1],
+  [0,1,1,1,1,0],
+  [0,0,1,1,0,0]
 ];
 
 /**
- * 闪电图标 4×6（能量条标识）
+ * 闪电图标 5×7（能量条标识，经典 Z 形折角）
  */
 const BOLT_ICON = [
-  [0,1,1,1],
-  [0,1,1,0],
-  [1,1,1,1],
-  [1,1,1,0],
-  [0,1,1,0],
-  [0,1,0,0]
+  [0,0,1,1,1],
+  [0,1,1,1,0],
+  [1,1,1,0,0],
+  [1,1,1,1,1],
+  [0,0,1,1,1],
+  [0,1,1,1,0],
+  [0,1,1,0,0]
 ];
 
 function drawPixelArt(ctx, bitmap, x, y, scale, color) {
@@ -58,29 +60,31 @@ function drawStatusBar(ctx, pet, { x, y, width, height }) {
   ctx.textBaseline = 'middle';
 
   const cy = y + height / 2;
-  const iconScale = 2;
   const heartScale = 2;
+  const iconScale = 2.5; // 图标整体放大
 
   // 等级
   ctx.fillText(`Lv ${pet.level}`, x + 6, cy);
 
-  // 心数（健康 = 3 颗心，每 33.34% 一颗）
+  // 心数
   const heartCount = Math.max(0, Math.min(3, Math.ceil(pet.stats.health / 33.34)));
   for (let i = 0; i < heartCount; i++) {
     drawPixelArt(ctx, HEART_BITMAP, x + 50 + i * 18, y + 8, heartScale, COLOR_PIXEL);
   }
 
-  // 饱食：碗图标 + 进度条
+  // 饱食：碗图标 + 进度条（图标 6×6，scale 2.5 = 15×15 px）
   const barH = height - 14;
   const barY = y + 7;
+  const foodIconW = 6 * iconScale;
   const foodX = x + width - 130;
-  drawPixelArt(ctx, FOOD_ICON, foodX, y + 9, iconScale, COLOR_PIXEL);
-  drawBar(ctx, pet.stats.hunger / 100, foodX + 5 * iconScale + 4, barY, 40, barH);
+  drawPixelArt(ctx, FOOD_ICON, foodX, y + 8, iconScale, COLOR_PIXEL);
+  drawBar(ctx, pet.stats.hunger / 100, foodX + foodIconW + 4, barY, 38, barH);
 
-  // 能量：闪电图标 + 进度条
+  // 能量：闪电图标 + 进度条（图标 5×7，scale 2.5 = 12.5×17.5 px）
+  const boltIconW = 5 * iconScale;
   const boltX = x + width - 64;
-  drawPixelArt(ctx, BOLT_ICON, boltX, y + 7, iconScale, COLOR_PIXEL);
-  drawBar(ctx, pet.stats.energy / 100, boltX + 4 * iconScale + 4, barY, 40, barH);
+  drawPixelArt(ctx, BOLT_ICON, boltX, y + 6, iconScale, COLOR_PIXEL);
+  drawBar(ctx, pet.stats.energy / 100, boltX + boltIconW + 4, barY, 38, barH);
 }
 
 function drawBar(ctx, ratio, x, y, w, h) {
