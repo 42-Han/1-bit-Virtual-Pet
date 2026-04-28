@@ -54,29 +54,33 @@ function drawPixelArt(ctx, bitmap, x, y, scale, color) {
  */
 function drawStatusBar(ctx, pet, { x, y, width, height }) {
   ctx.fillStyle = COLOR_PIXEL;
-  ctx.font = 'bold 12px sans-serif';
+  ctx.font = 'bold 15px sans-serif';
   ctx.textBaseline = 'middle';
 
   const cy = y + height / 2;
+  const iconScale = 2;
+  const heartScale = 2;
 
   // 等级
-  ctx.fillText(`Lv ${pet.level}`, x + 4, cy);
+  ctx.fillText(`Lv ${pet.level}`, x + 6, cy);
 
-  // 心数
+  // 心数（健康 = 3 颗心，每 33.34% 一颗）
   const heartCount = Math.max(0, Math.min(3, Math.ceil(pet.stats.health / 33.34)));
   for (let i = 0; i < heartCount; i++) {
-    drawPixelArt(ctx, HEART_BITMAP, x + 40 + i * 10, y + 4, 1.2, COLOR_PIXEL);
+    drawPixelArt(ctx, HEART_BITMAP, x + 50 + i * 18, y + 8, heartScale, COLOR_PIXEL);
   }
 
   // 饱食：碗图标 + 进度条
-  const foodX = x + width - 110;
-  drawPixelArt(ctx, FOOD_ICON, foodX, y + 6, 1.2, COLOR_PIXEL);
-  drawBar(ctx, pet.stats.hunger / 100, foodX + 12, y + 5, 36, height - 10);
+  const barH = height - 14;
+  const barY = y + 7;
+  const foodX = x + width - 130;
+  drawPixelArt(ctx, FOOD_ICON, foodX, y + 9, iconScale, COLOR_PIXEL);
+  drawBar(ctx, pet.stats.hunger / 100, foodX + 5 * iconScale + 4, barY, 40, barH);
 
   // 能量：闪电图标 + 进度条
-  const boltX = x + width - 56;
-  drawPixelArt(ctx, BOLT_ICON, boltX, y + 4, 1.2, COLOR_PIXEL);
-  drawBar(ctx, pet.stats.energy / 100, boltX + 8, y + 5, 36, height - 10);
+  const boltX = x + width - 64;
+  drawPixelArt(ctx, BOLT_ICON, boltX, y + 7, iconScale, COLOR_PIXEL);
+  drawBar(ctx, pet.stats.energy / 100, boltX + 4 * iconScale + 4, barY, 40, barH);
 }
 
 function drawBar(ctx, ratio, x, y, w, h) {
@@ -93,7 +97,7 @@ function drawBar(ctx, ratio, x, y, w, h) {
 
 function drawNarration(ctx, text, { x, y, maxWidth }) {
   ctx.fillStyle = COLOR_PIXEL;
-  ctx.font = '13px sans-serif';
+  ctx.font = '17px sans-serif';
   ctx.textBaseline = 'middle';
   ctx.fillText(`> ${text}`, x, y, maxWidth);
 }

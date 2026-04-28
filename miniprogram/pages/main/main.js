@@ -111,7 +111,7 @@ Page({
       return;
     }
 
-    drawStatusBar(ctx, pet, { x: 0, y: 0, width: w, height: 22 });
+    drawStatusBar(ctx, pet, { x: 0, y: 0, width: w, height: 32 });
 
     const sprite = SPRITES[pet.stage] || eggSprite;
     const t = Date.now() - this._startTime;
@@ -131,7 +131,7 @@ Page({
       ctx.fillText(`暖蛋 ${pet.eggTaps}/5`, w - 70, h - 30);
     }
 
-    drawNarration(ctx, this.data.narration, { x: 8, y: h - 14, maxWidth: w - 16 });
+    drawNarration(ctx, this.data.narration, { x: 10, y: h - 18, maxWidth: w - 20 });
   },
   _onButton(key) {
     const pet = this.data.pet;
