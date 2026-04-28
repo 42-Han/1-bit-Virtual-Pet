@@ -5,3 +5,4 @@ miniprogram_npm/
 .cache/
 coverage/
 .claude/
+project.private.config.json
