@@ -9,5 +9,16 @@
 .screen-host {
   display: block;
   position: relative;
-  /* 像素尺寸由 main.js 通过 inline style 注入，确保不依赖 100% 链路 */
+}
+
+/* 关键：class 应用到 lcd-screen 的宿主元素，确保它是 block 且填满 .screen-host */
+.lcd-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
 }

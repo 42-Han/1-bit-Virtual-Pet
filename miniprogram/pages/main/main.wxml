@@ -2,11 +2,11 @@
   <shell indicators="{{indicators}}" ledAlert="{{ledAlert}}">
     <view slot="screen" class="screen-host" style="width:{{screenWidthPx}}px;height:{{screenHeightPx}}px;">
       <lcd-screen
+        class="lcd-fill"
         pet="{{pet}}"
         narration="{{narration}}"
         widthPx="{{screenWidthPx}}"
-        heightPx="{{screenHeightPx}}"
-        style="display:block;width:{{screenWidthPx}}px;height:{{screenHeightPx}}px;" />
+        heightPx="{{screenHeightPx}}" />
     </view>
   </shell>
 </view>
