@@ -32,18 +32,25 @@ Component({
     }
   },
   methods: {
-    _initCanvas() {
+    _initCanvas(retry = 0) {
       const query = this.createSelectorQuery();
       query.select('#lcd-canvas')
         .fields({ node: true, size: true })
         .exec((res) => {
-          if (!res || !res[0]) {
-            console.error('[lcd-screen] canvas node not found');
+          if (!res || !res[0] || !res[0].node) {
+            console.warn(`[lcd-screen] canvas not ready (retry ${retry})`, res);
+            if (retry < 5) setTimeout(() => this._initCanvas(retry + 1), 100);
             return;
           }
           const canvas = res[0].node;
           const cssWidth = res[0].width;
           const cssHeight = res[0].height;
+          console.log(`[lcd-screen] canvas size = ${cssWidth} x ${cssHeight}`);
+          if (cssWidth === 0 || cssHeight === 0) {
+            console.warn(`[lcd-screen] zero size (retry ${retry})`);
+            if (retry < 5) setTimeout(() => this._initCanvas(retry + 1), 100);
+            return;
+          }
           const ctx = canvas.getContext('2d');
           const dpr = wx.getWindowInfo().pixelRatio;
           canvas.width = cssWidth * dpr;
