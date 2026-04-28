@@ -15,11 +15,24 @@ Page({
     narration: '它静静地呼吸着…'
   },
   onLoad() {
-    this.setData({ pet: app.globalData.pet });
-    this._refreshIndicators();
+    this._syncPetFromApp();
     this._handler = ({ key }) => this._onButton(key);
     bus.on('button:press', this._handler);
     this._tick = setInterval(() => this._onTick(), TICK_MS);
+  },
+  onShow() {
+    // 从后台回到前台时重新同步（app.onShow 已经做了离线结算）
+    this._syncPetFromApp();
+  },
+  _syncPetFromApp() {
+    const pet = app.globalData && app.globalData.pet;
+    if (pet) {
+      this.setData({ pet });
+      this._refreshIndicators();
+    } else {
+      console.warn('[main] app.globalData.pet 为空，500ms 后重试');
+      setTimeout(() => this._syncPetFromApp(), 500);
+    }
   },
   onUnload() {
     bus.off('button:press', this._handler);

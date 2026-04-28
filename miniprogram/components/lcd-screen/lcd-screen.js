@@ -75,7 +75,14 @@ Component({
       ctx.fillRect(0, 0, w, h);
 
       const pet = this.properties.pet;
-      if (!pet) return;
+      if (!pet) {
+        // 没有 pet 数据时显示一个最小可见证明 Canvas 自身工作正常
+        ctx.fillStyle = COLOR_PIXEL;
+        ctx.font = '14px sans-serif';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('加载中…', w / 2 - 30, h / 2);
+        return;
+      }
 
       // 顶部状态条
       drawStatusBar(ctx, pet, { x: 0, y: 0, width: w, height: 22 });
