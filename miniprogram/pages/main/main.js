@@ -2,10 +2,22 @@ const bus = require('../../utils/event-bus');
 const { savePet } = require('../../core/store');
 const { tryEvolve } = require('../../core/stage');
 const { applyDecay } = require('../../core/decay');
+const { drawBitmap } = require('../../render/sprite');
+const { frameAt } = require('../../render/animation');
+const { drawStatusBar, drawNarration, COLOR_PIXEL } = require('../../render/ui');
+const eggSprite = require('../../data/sprites/egg.js');
+const larvaSprite = require('../../data/sprites/larva.js');
 
 const app = getApp();
 
 const TICK_MS = 30 * 1000;
+
+const SPRITES = {
+  egg: eggSprite,
+  larva: larvaSprite,
+  growth: larvaSprite,
+  adult: larvaSprite
+};
 
 Page({
   data: {
@@ -17,9 +29,8 @@ Page({
     screenHeightPx: 312
   },
   onLoad() {
-    // 按 viewport 计算 LCD 屏幕区域的真实像素尺寸（外壳 660rpx，屏内可视区约 540×620rpx）
     const info = wx.getWindowInfo();
-    const px = info.windowWidth / 750;  // 750rpx 设计稿
+    const px = info.windowWidth / 750;
     this.setData({
       screenWidthPx: Math.round(540 * px),
       screenHeightPx: Math.round(620 * px)
@@ -29,8 +40,10 @@ Page({
     bus.on('button:press', this._handler);
     this._tick = setInterval(() => this._onTick(), TICK_MS);
   },
+  onReady() {
+    this._initCanvas();
+  },
   onShow() {
-    // 从后台回到前台时重新同步（app.onShow 已经做了离线结算）
     this._syncPetFromApp();
   },
   _syncPetFromApp() {
@@ -39,13 +52,86 @@ Page({
       this.setData({ pet });
       this._refreshIndicators();
     } else {
-      console.warn('[main] app.globalData.pet 为空，500ms 后重试');
       setTimeout(() => this._syncPetFromApp(), 500);
     }
   },
   onUnload() {
     bus.off('button:press', this._handler);
     if (this._tick) clearInterval(this._tick);
+    this._stopped = true;
+  },
+  _initCanvas(retry = 0) {
+    const query = wx.createSelectorQuery();
+    query.select('#lcd-canvas').fields({ node: true });
+    query.exec((res) => {
+      if (!res[0] || !res[0].node) {
+        if (retry < 8) setTimeout(() => this._initCanvas(retry + 1), 150);
+        return;
+      }
+      const cssWidth = this.data.screenWidthPx;
+      const cssHeight = this.data.screenHeightPx;
+      console.log(`[main] canvas init ${cssWidth} x ${cssHeight}`);
+      const canvas = res[0].node;
+      const ctx = canvas.getContext('2d');
+      const dpr = wx.getWindowInfo().pixelRatio;
+      canvas.width = cssWidth * dpr;
+      canvas.height = cssHeight * dpr;
+      ctx.scale(dpr, dpr);
+      this._canvas = canvas;
+      this._ctx = ctx;
+      this._w = cssWidth;
+      this._h = cssHeight;
+      this._startTime = Date.now();
+      this._startLoop();
+    });
+  },
+  _startLoop() {
+    console.log('[main] render loop started');
+    const draw = () => {
+      if (this._stopped) return;
+      this._render();
+      this._canvas.requestAnimationFrame(draw);
+    };
+    this._canvas.requestAnimationFrame(draw);
+  },
+  _render() {
+    const ctx = this._ctx;
+    const w = this._w;
+    const h = this._h;
+    // 清屏
+    ctx.fillStyle = '#88a08a';
+    ctx.fillRect(0, 0, w, h);
+
+    const pet = this.data.pet;
+    if (!pet) {
+      ctx.fillStyle = COLOR_PIXEL;
+      ctx.font = '14px sans-serif';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('加载中…', w / 2 - 30, h / 2);
+      return;
+    }
+
+    drawStatusBar(ctx, pet, { x: 0, y: 0, width: w, height: 22 });
+
+    const sprite = SPRITES[pet.stage] || eggSprite;
+    const t = Date.now() - this._startTime;
+    const frame = frameAt(sprite, t);
+    const scale = Math.min(
+      Math.floor((w * 0.6) / sprite.width),
+      Math.floor((h * 0.55) / sprite.height)
+    );
+    const px = (w - sprite.width * scale) / 2;
+    const py = (h - sprite.height * scale) / 2;
+    drawBitmap(ctx, frame.bitmap, { x: px, y: py, scale, color: COLOR_PIXEL });
+
+    if (pet.stage === 'egg') {
+      ctx.font = '11px sans-serif';
+      ctx.fillStyle = COLOR_PIXEL;
+      ctx.textBaseline = 'bottom';
+      ctx.fillText(`暖蛋 ${pet.eggTaps}/5`, w - 70, h - 30);
+    }
+
+    drawNarration(ctx, this.data.narration, { x: 8, y: h - 14, maxWidth: w - 16 });
   },
   _onButton(key) {
     const pet = this.data.pet;
@@ -62,7 +148,6 @@ Page({
       savePet(pet);
       this.setData({ pet });
     }
-    // 其他阶段的按钮交互在 Plan 3 接入
   },
   _onTick() {
     const pet = this.data.pet;

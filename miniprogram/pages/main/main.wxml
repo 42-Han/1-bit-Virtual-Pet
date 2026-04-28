@@ -1,12 +1,12 @@
 <view class="page">
   <shell indicators="{{indicators}}" ledAlert="{{ledAlert}}">
     <view slot="screen" class="screen-host" style="width:{{screenWidthPx}}px;height:{{screenHeightPx}}px;">
-      <lcd-screen
-        class="lcd-fill"
-        pet="{{pet}}"
-        narration="{{narration}}"
-        widthPx="{{screenWidthPx}}"
-        heightPx="{{screenHeightPx}}" />
+      <canvas
+        type="2d"
+        id="lcd-canvas"
+        class="lcd-canvas"
+        disable-scroll="true"
+        style="width:{{screenWidthPx}}px;height:{{screenHeightPx}}px;display:block;" />
     </view>
   </shell>
 </view>

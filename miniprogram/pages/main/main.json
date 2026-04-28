@@ -2,7 +2,6 @@
   "navigationStyle": "custom",
   "disableScroll": true,
   "usingComponents": {
-    "shell": "/components/shell/shell",
-    "lcd-screen": "/components/lcd-screen/lcd-screen"
+    "shell": "/components/shell/shell"
   }
 }
