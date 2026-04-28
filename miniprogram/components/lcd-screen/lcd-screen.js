@@ -20,6 +20,14 @@ Component({
     narration: {
       type: String,
       value: '它静静地呼吸着…'
+    },
+    widthPx: {
+      type: Number,
+      value: 280
+    },
+    heightPx: {
+      type: Number,
+      value: 312
     }
   },
   data: {},
@@ -33,35 +41,19 @@ Component({
   },
   methods: {
     _initCanvas(retry = 0) {
-      // 同时查询 canvas 和它的祖先节点尺寸用于诊断
       const query = this.createSelectorQuery();
-      query.select('#lcd-canvas').fields({ node: true, size: true });
-      query.selectViewport().scrollOffset();
+      query.select('#lcd-canvas').fields({ node: true });
       query.exec((res) => {
-        const canvasInfo = res[0];
-        const viewport = res[1];
-        if (!canvasInfo || !canvasInfo.node) {
-          console.warn(`[lcd-screen] canvas node missing (retry ${retry})`, canvasInfo);
+        if (!res[0] || !res[0].node) {
           if (retry < 8) setTimeout(() => this._initCanvas(retry + 1), 150);
           return;
         }
-        let cssWidth = canvasInfo.width;
-        let cssHeight = canvasInfo.height;
-        console.log(`[lcd-screen] canvas size = ${cssWidth} x ${cssHeight} | viewport ${viewport && viewport.scrollWidth}x${viewport && viewport.scrollHeight}`);
+        // 直接使用从父级传入的 widthPx/heightPx，不依赖 selectorQuery 的 size
+        const cssWidth = this.properties.widthPx;
+        const cssHeight = this.properties.heightPx;
+        console.log(`[lcd-screen] init with ${cssWidth} x ${cssHeight}`);
 
-        // Fallback：如果 selectorQuery 拿到 0 但 viewport 有值，估算一个尺寸（按外壳屏幕区比例）
-        if ((cssWidth === 0 || cssHeight === 0) && viewport && viewport.scrollWidth > 0) {
-          // 设备屏幕宽度，按 750rpx 设计稿，外壳 660rpx，屏幕区域内宽 ≈ 540rpx
-          const px = viewport.scrollWidth / 750;
-          cssWidth = 540 * px;
-          cssHeight = 600 * px;
-          console.warn(`[lcd-screen] selectorQuery 0×0，回退估算 ${cssWidth.toFixed(0)} x ${cssHeight.toFixed(0)}`);
-        }
-        if (cssWidth === 0 || cssHeight === 0) {
-          if (retry < 8) setTimeout(() => this._initCanvas(retry + 1), 150);
-          return;
-        }
-        const canvas = canvasInfo.node;
+        const canvas = res[0].node;
         const ctx = canvas.getContext('2d');
         const dpr = wx.getWindowInfo().pixelRatio;
         canvas.width = cssWidth * dpr;

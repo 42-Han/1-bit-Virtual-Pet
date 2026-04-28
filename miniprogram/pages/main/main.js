@@ -12,9 +12,18 @@ Page({
     pet: null,
     indicators: { hunger: false, sleepy: false, warning: false, message: false },
     ledAlert: false,
-    narration: '它静静地呼吸着…'
+    narration: '它静静地呼吸着…',
+    screenWidthPx: 280,
+    screenHeightPx: 312
   },
   onLoad() {
+    // 按 viewport 计算 LCD 屏幕区域的真实像素尺寸（外壳 660rpx，屏内可视区约 540×620rpx）
+    const info = wx.getWindowInfo();
+    const px = info.windowWidth / 750;  // 750rpx 设计稿
+    this.setData({
+      screenWidthPx: Math.round(540 * px),
+      screenHeightPx: Math.round(620 * px)
+    });
     this._syncPetFromApp();
     this._handler = ({ key }) => this._onButton(key);
     bus.on('button:press', this._handler);

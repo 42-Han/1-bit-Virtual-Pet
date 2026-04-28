@@ -6,12 +6,8 @@
   justify-content: center;
 }
 
-/* 包裹 lcd-screen 的 view，绝对定位填满 .screen-inner（父级有 position: relative） */
 .screen-host {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
   display: block;
+  position: relative;
+  /* 像素尺寸由 main.js 通过 inline style 注入，确保不依赖 100% 链路 */
 }
