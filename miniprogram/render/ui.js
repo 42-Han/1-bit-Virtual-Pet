@@ -25,15 +25,15 @@ const FOOD_ICON = [
 ];
 
 /**
- * 闪电图标 5×6（能量条标识，紧凑 Z 形折角）— 与心形同高
+ * 闪电图标 5×6（能量条标识，经典 Z 形折角，上半向左下走 → 中段贯通 → 下半继续向左下）
  */
 const BOLT_ICON = [
-  [0,0,1,1,1],
   [0,1,1,1,0],
   [1,1,1,0,0],
   [1,1,1,1,1],
   [0,0,1,1,1],
-  [0,1,1,0,0]
+  [0,1,1,0,0],
+  [1,1,0,0,0]
 ];
 
 function drawPixelArt(ctx, bitmap, x, y, scale, color) {
@@ -58,11 +58,11 @@ function drawStatusBar(ctx, pet, { x, y, width, height }) {
   ctx.font = 'bold 15px sans-serif';
   ctx.textBaseline = 'middle';
 
-  const cy = y + height / 2;
+  const cy = y + height / 2 - 2;  // Lv 文字基线与图标对齐
   // 所有像素图标统一 scale，统一基线，确保对齐
   const SCALE = 2;
   const ICON_H = 6 * SCALE;            // 12px（心、碗、闪电都是 6 行高）
-  const iconTopY = y + (height - ICON_H) / 2;  // 垂直居中
+  const iconTopY = y + (height - ICON_H) / 2 - 2;  // 整体上移 2px，视觉更紧凑
   const barH = ICON_H;
   const barY = iconTopY;
 
