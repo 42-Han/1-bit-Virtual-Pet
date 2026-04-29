@@ -277,6 +277,13 @@ Page({
 
     drawStatusBar(ctx, pet, { x: 0, y: 0, width: w, height: 32 });
 
+    // 怪豆余额（始终显示在状态条下方左侧）
+    const beans = this.data.player ? this.data.player.currency.beans : 0;
+    ctx.fillStyle = COLOR_PIXEL;
+    ctx.font = 'bold 14px sans-serif';
+    ctx.textBaseline = 'top';
+    ctx.fillText(`怪豆 ${beans}`, 8, 36);
+
     if (this.data.view === 'idle' || pet.stage === 'egg') {
       // 主屏：渲染 sprite + 叙事
       const sprite = SPRITES[pet.stage] || eggSprite;
@@ -297,9 +304,9 @@ Page({
         ctx.fillText(`暖蛋 ${pet.eggTaps}/5`, w - 70, h - 30);
       }
     } else {
-      // 菜单视图
+      // 菜单视图（菜单从怪豆下方开始）
       const items = this._currentItems().map(it => it.label);
-      drawMenu(ctx, items, this.data.cursor, { x: 12, y: 44, width: w - 24, lineHeight: 22 });
+      drawMenu(ctx, items, this.data.cursor, { x: 12, y: 60, width: w - 24, lineHeight: 28, fontSize: 18 });
     }
 
     drawNarration(ctx, this.data.narration, { x: 10, y: h - 18, maxWidth: w - 20 });

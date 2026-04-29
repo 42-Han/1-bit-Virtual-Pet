@@ -11,9 +11,9 @@ const COLOR_PIXEL = '#2E3D2A';
  * @param {number} cursor - 当前选中索引
  * @param {object} layout - { x, y, width, lineHeight }
  */
-function drawMenu(ctx, items, cursor, { x, y, width, lineHeight = 22 }) {
+function drawMenu(ctx, items, cursor, { x, y, width, lineHeight = 28, fontSize = 18 }) {
   ctx.fillStyle = COLOR_PIXEL;
-  ctx.font = '15px sans-serif';
+  ctx.font = `${fontSize}px sans-serif`;
   ctx.textBaseline = 'middle';
 
   for (let i = 0; i < items.length; i++) {
