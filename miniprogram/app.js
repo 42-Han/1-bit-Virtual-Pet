@@ -16,9 +16,20 @@ function defaultPlayer() {
       materials: {},
       mementos: []
     },
+    encyclopedia: { creatures: [], items: [], achievements: [] },
+    archive: [],
+    inheritance: { bonusLevel: 0 },
     flags: {},
     daily: { lastReset: 0 }
   };
+}
+
+function migratePlayer(p) {
+  if (!p.encyclopedia) p.encyclopedia = { creatures: [], items: [], achievements: [] };
+  if (!p.archive) p.archive = [];
+  if (!p.inheritance) p.inheritance = { bonusLevel: 0 };
+  if (!p.flags) p.flags = {};
+  if (!p.inventory.mementos) p.inventory.mementos = [];
 }
 
 function loadPlayer() {
@@ -46,6 +57,7 @@ App({
 
     let player = loadPlayer();
     if (!player) player = defaultPlayer();
+    else migratePlayer(player);
     savePlayer(player);
 
     this.globalData.pet = pet;

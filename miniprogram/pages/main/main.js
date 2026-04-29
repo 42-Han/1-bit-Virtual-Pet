@@ -7,6 +7,9 @@ const { listAvailable: shopList, buy: shopBuy } = require('../../core/shop');
 const inv = require('../../core/inventory');
 const { pickDialog } = require('../../core/dialog');
 const exploration = require('../../core/exploration');
+const enc = require('../../core/encyclopedia');
+const ach = require('../../core/achievements');
+const lc = require('../../core/lifecycle');
 const { drawBitmap } = require('../../render/sprite');
 const { frameAt } = require('../../render/animation');
 const { drawStatusBar, drawNarration, COLOR_PIXEL } = require('../../render/ui');
@@ -22,14 +25,15 @@ const TICK_MS = 30 * 1000;
 const SPRITES = { egg: eggSprite, larva: larvaSprite, growth: larvaSprite, adult: larvaSprite };
 
 const MAIN_MENU = [
-  { id: 'feed',     label: '喂食' },
-  { id: 'pet',      label: '摸摸' },
-  { id: 'play',     label: '玩耍' },
-  { id: 'clean',    label: '清洁' },
-  { id: 'sleep',    label: '休眠' },
-  { id: 'medicine', label: '药品' },
-  { id: 'explore',  label: '探索' },
-  { id: 'shop',     label: '商店' }
+  { id: 'feed',         label: '喂食' },
+  { id: 'pet',          label: '摸摸' },
+  { id: 'play',         label: '玩耍' },
+  { id: 'clean',        label: '清洁' },
+  { id: 'sleep',        label: '休眠' },
+  { id: 'medicine',     label: '药品' },
+  { id: 'explore',      label: '探索' },
+  { id: 'shop',         label: '商店' },
+  { id: 'encyclopedia', label: '图鉴' }
 ];
 
 Page({
@@ -57,7 +61,6 @@ Page({
     this._handler = ({ key }) => this._onButton(key);
     bus.on('button:press', this._handler);
     this._tick = setInterval(() => this._onTick(), TICK_MS);
-    this._lootShown = false;
   },
 
   onReady() { this._initCanvas(); },
@@ -74,6 +77,9 @@ Page({
     if (pet && player) {
       this.setData({ pet, player });
       this._refreshIndicators();
+      // 启动时检查一遍成就
+      const newly = ach.checkAchievements(player, pet);
+      if (newly.length) this._persist();
     } else if (retry < 10) {
       setTimeout(() => this._syncFromApp(retry + 1), 200);
     }
@@ -96,7 +102,20 @@ Page({
       return;
     }
 
-    // 探索完成时若 idle，按任意键打开战利品弹窗
+    // 沉睡态拦截：A 进唤醒/封存菜单
+    if (pet.status === 'sleeping' && view === 'idle') {
+      if (key === 'A') {
+        this.setData({
+          view: 'sleep_menu', cursor: 0,
+          submenu: [
+            { id: 'awaken', label: '唤醒（用唤醒药水）' },
+            { id: 'seal',   label: '封存（不可逆）' }
+          ]
+        });
+      }
+      return;
+    }
+
     if (view === 'idle' && exploration.isExplorationComplete(pet, Date.now())) {
       this._openLootModal();
       return;
@@ -129,8 +148,21 @@ Page({
 
   _back() {
     const { view } = this.data;
-    if (view === 'main_menu') this.setData({ view: 'idle', cursor: 0 });
-    else this.setData({ view: 'main_menu', cursor: 0, submenu: [] });
+    if (view === 'main_menu') {
+      this.setData({ view: 'idle', cursor: 0 });
+    } else if (view === 'encyc_list') {
+      this.setData({
+        view: 'encyc_menu', cursor: 0,
+        submenu: [
+          { id: 'enc:creatures', label: '生物图鉴' },
+          { id: 'enc:items',     label: '物品图鉴' },
+          { id: 'enc:archive',   label: '封存档案' },
+          { id: 'enc:ach',       label: '成就' }
+        ]
+      });
+    } else {
+      this.setData({ view: 'main_menu', cursor: 0, submenu: [] });
+    }
   },
 
   _selectMenu(item) {
@@ -179,6 +211,69 @@ Page({
       if (list.length === 0) return this._setNarr('暂无可去的地方');
       return this.setData({ view: 'map_menu', cursor: 0, submenu: list });
     }
+    if (item.id === 'encyclopedia') {
+      return this.setData({
+        view: 'encyc_menu', cursor: 0,
+        submenu: [
+          { id: 'enc:creatures', label: '生物图鉴' },
+          { id: 'enc:items',     label: '物品图鉴' },
+          { id: 'enc:archive',   label: '封存档案' },
+          { id: 'enc:ach',       label: '成就' }
+        ]
+      });
+    }
+
+    if (item.id.startsWith('enc:')) {
+      const tab = item.id.slice(4);
+      let entries = [];
+      if (tab === 'creatures') {
+        entries = enc.listCreatures(player).map(c => ({
+          id: 'noop', label: c.unlocked ? `✓ ${c.name}` : '·  ???'
+        }));
+      } else if (tab === 'items') {
+        entries = enc.listItems(player).map(i => ({
+          id: 'noop', label: i.unlocked ? `✓ ${i.name}` : '·  ???'
+        }));
+      } else if (tab === 'archive') {
+        entries = (player.archive || []).map(a => ({
+          id: 'noop',
+          label: `${a.name} L${a.maxLevel} · ${a.finalStage}${a.branch ? '·' + a.branch : ''}`
+        }));
+        if (entries.length === 0) entries = [{ id: 'noop', label: '（暂无封存档案）' }];
+      } else if (tab === 'ach') {
+        entries = ach.listAll(player).map(a => ({
+          id: 'noop', label: `${a.unlocked ? '✓' : '·'} ${a.name}`
+        }));
+      }
+      return this.setData({ view: 'encyc_list', cursor: 0, submenu: entries });
+    }
+
+    if (item.id === 'awaken') {
+      const r = lc.awaken(this.data.player, this.data.pet);
+      this._setNarr(r.message);
+      this._persist();
+      this.setData({ view: 'idle', cursor: 0, submenu: [] });
+      return;
+    }
+    if (item.id === 'seal') {
+      return this.setData({
+        view: 'seal_confirm', cursor: 0,
+        submenu: [
+          { id: 'seal:no', label: '取消' },
+          { id: 'seal:yes', label: '确认封存（不可逆）' }
+        ]
+      });
+    }
+    if (item.id === 'seal:no') return this._back();
+    if (item.id === 'seal:yes') {
+      const r = lc.seal(this.data.player, this.data.pet, { now: Date.now() });
+      this._setNarr(r.message + '。新的蛋已经领养。');
+      const newPet = lc.createSuccessor(this.data.player, Date.now(), '琥珀');
+      app.globalData.pet = newPet;
+      this.setData({ pet: newPet, view: 'idle', cursor: 0, submenu: [] });
+      this._persist();
+      return;
+    }
 
     if (item.id.startsWith('food:')) {
       this._runAction('feed', { foodId: item.id.slice(5) });
@@ -208,11 +303,12 @@ Page({
       const boost = mode === 'double' ? { doubleDrop: true } : {};
       const r = exploration.depart(player, pet, this._pendingMapId, { now: Date.now(), boost });
       this._setNarr(r.message);
+      // 首次出门成就
+      if (r.success) ach.unlockAchievement(player, 'first_explore');
       this._persist();
       this.setData({ view: 'idle', cursor: 0, submenu: [] });
     } else if (item.id === 'loot:ok') {
       this.setData({ view: 'idle', cursor: 0, submenu: [], narration: '它静静地呼吸着…' });
-      this._lootShown = false;
     }
   },
 
@@ -225,6 +321,10 @@ Page({
     }
     const dialog = pickDialog(type, pet.personality);
     this._setNarr(dialog || result.message);
+    // 首次喂食成就
+    if (type === 'feed') ach.unlockAchievement(player, 'first_feed');
+    // 自动检查成就
+    ach.checkAchievements(player, pet);
     this._persist();
     if (type === 'feed' || type === 'use_medicine') {
       this.setData({ view: 'main_menu', cursor: 0, submenu: [] });
@@ -239,6 +339,13 @@ Page({
     const result = exploration.complete(player, pet, { now: Date.now() });
     if (!result.success) return;
 
+    // 自动解锁物品图鉴 + 生物图鉴
+    for (const d of result.drops) enc.addItem(player, d.itemId);
+    enc.addCreature(player, pet.stage);
+    if (pet.branch) enc.addCreature(player, 'adult_' + pet.branch);
+
+    const newAch = ach.checkAchievements(player, pet);
+
     const lines = [];
     for (const d of result.drops) {
       const meta = ITEMS[d.itemId];
@@ -246,15 +353,10 @@ Page({
     }
     lines.push(`怪豆+${result.beans}`);
     if (result.event) lines.push(`★ ${result.event.text}`);
+    if (newAch.length > 0) lines.push(`🏆 新成就 ×${newAch.length}`);
 
     const submenu = [{ id: 'loot:ok', label: '收下（按 B）' }];
-    this.setData({
-      view: 'loot_modal',
-      cursor: 0,
-      submenu,
-      narration: lines.join(' · ')
-    });
-    this._lootShown = true;
+    this.setData({ view: 'loot_modal', cursor: 0, submenu, narration: lines.join(' · ') });
     this._persist();
   },
 
@@ -264,7 +366,13 @@ Page({
     const pet = this.data.pet;
     pet.eggTaps += 1;
     const evolved = tryEvolve(pet, { now: Date.now() });
-    this._setNarr(evolved ? '它孵化了！' : `暖蛋中… ${pet.eggTaps}/5`);
+    if (evolved) {
+      this._setNarr('它孵化了！');
+      // 进化时检查成就
+      ach.checkAchievements(this.data.player, pet);
+    } else {
+      this._setNarr(`暖蛋中… ${pet.eggTaps}/5`);
+    }
     this._persist();
   },
 
@@ -275,7 +383,6 @@ Page({
     applyDecay(pet, now - pet.lastUpdate);
     pet.lastUpdate = now;
 
-    // 探索完成时点亮信件指示槽
     if (exploration.isExplorationComplete(pet, now)) {
       this.setData({ indicators: { ...this.data.indicators, message: true } });
     }
@@ -291,10 +398,10 @@ Page({
       indicators: {
         hunger: pet.stats.hunger < 30,
         sleepy: pet.stats.energy < 30,
-        warning: pet.stats.health < 30 || (pet.diseases || []).length > 0,
+        warning: pet.stats.health < 30 || (pet.diseases || []).length > 0 || pet.status === 'sleeping',
         message: messageActive
       },
-      ledAlert: pet.stats.health < 30
+      ledAlert: pet.stats.health < 30 || pet.status === 'sleeping'
     });
   },
 
@@ -363,8 +470,16 @@ Page({
     const explorationDone = exploration.isExplorationComplete(pet, Date.now());
 
     if (view === 'idle' || pet.stage === 'egg') {
-      // 主屏：渲染 sprite 或探索倒计时
-      if (exploring) {
+      if (pet.status === 'sleeping') {
+        ctx.fillStyle = COLOR_PIXEL;
+        ctx.textBaseline = 'middle';
+        ctx.textAlign = 'center';
+        ctx.font = 'bold 22px sans-serif';
+        ctx.fillText('它沉睡了', w / 2, h / 2 - 18);
+        ctx.font = '14px sans-serif';
+        ctx.fillText('按 A 选择 · 唤醒 / 封存', w / 2, h / 2 + 14);
+        ctx.textAlign = 'left';
+      } else if (exploring) {
         ctx.fillStyle = COLOR_PIXEL;
         ctx.textBaseline = 'middle';
         ctx.textAlign = 'center';
@@ -405,7 +520,6 @@ Page({
         }
       }
     } else {
-      // 菜单视图
       const items = this._currentItems().map(it => it.label);
       drawMenu(ctx, items, this.data.cursor, { x: 12, y: 60, width: w - 24, lineHeight: 26, fontSize: 17 });
     }
