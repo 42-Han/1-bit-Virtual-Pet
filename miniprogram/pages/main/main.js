@@ -6,6 +6,7 @@ const { applyAction } = require('../../core/actions');
 const { listAvailable: shopList, buy: shopBuy } = require('../../core/shop');
 const inv = require('../../core/inventory');
 const { pickDialog } = require('../../core/dialog');
+const exploration = require('../../core/exploration');
 const { drawBitmap } = require('../../render/sprite');
 const { frameAt } = require('../../render/animation');
 const { drawStatusBar, drawNarration, COLOR_PIXEL } = require('../../render/ui');
@@ -13,6 +14,8 @@ const { drawMenu } = require('../../render/menu');
 const eggSprite = require('../../data/sprites/egg.js');
 const larvaSprite = require('../../data/sprites/larva.js');
 const FOODS = require('../../data/foods.js');
+const MAPS = require('../../data/maps.js');
+const ITEMS = require('../../data/items.js');
 
 const app = getApp();
 const TICK_MS = 30 * 1000;
@@ -25,6 +28,7 @@ const MAIN_MENU = [
   { id: 'clean',    label: '清洁' },
   { id: 'sleep',    label: '休眠' },
   { id: 'medicine', label: '药品' },
+  { id: 'explore',  label: '探索' },
   { id: 'shop',     label: '商店' }
 ];
 
@@ -37,7 +41,7 @@ Page({
     narration: '它静静地呼吸着…',
     screenWidthPx: 280,
     screenHeightPx: 312,
-    view: 'idle',     // idle | main_menu | food_menu | medicine_menu | shop_menu
+    view: 'idle',
     cursor: 0,
     submenu: []
   },
@@ -53,6 +57,7 @@ Page({
     this._handler = ({ key }) => this._onButton(key);
     bus.on('button:press', this._handler);
     this._tick = setInterval(() => this._onTick(), TICK_MS);
+    this._lootShown = false;
   },
 
   onReady() { this._initCanvas(); },
@@ -91,6 +96,12 @@ Page({
       return;
     }
 
+    // 探索完成时若 idle，按任意键打开战利品弹窗
+    if (view === 'idle' && exploration.isExplorationComplete(pet, Date.now())) {
+      this._openLootModal();
+      return;
+    }
+
     if (view === 'idle') {
       if (key === 'A') this.setData({ view: 'main_menu', cursor: 0 });
       return;
@@ -124,7 +135,7 @@ Page({
 
   _selectMenu(item) {
     if (!item) return;
-    const { player } = this.data;
+    const { player, pet } = this.data;
 
     if (item.id === 'feed') {
       const list = inv.list(player, 'foods').map(({ id, count }) => ({
@@ -155,6 +166,19 @@ Page({
       }));
       return this.setData({ view: 'shop_menu', cursor: 0, submenu: list });
     }
+    if (item.id === 'explore') {
+      if (exploration.isExplorationActive(pet)) {
+        return this._setNarr('它还在外面，等它回来');
+      }
+      const list = Object.values(MAPS)
+        .filter(m => pet.level >= m.unlockLevel)
+        .map(m => ({
+          id: 'map:' + m.id,
+          label: `${m.name} (Lv${m.unlockLevel}↑, ${Math.round(m.durationMs / 60000)}min, 能量${m.energyCost})`
+        }));
+      if (list.length === 0) return this._setNarr('暂无可去的地方');
+      return this.setData({ view: 'map_menu', cursor: 0, submenu: list });
+    }
 
     if (item.id.startsWith('food:')) {
       this._runAction('feed', { foodId: item.id.slice(5) });
@@ -165,12 +189,30 @@ Page({
       const ok = shopBuy(player, itemId);
       this._setNarr(ok ? '购买成功' : '怪豆不够 / 已锁');
       this._persist();
-      // 重新拉商店列表（库存可能变了）
       const list = shopList(player).map(s => ({
         id: 'shop:' + s.id,
         label: `${s.name} ${s.price}豆`
       }));
       this.setData({ submenu: list });
+    } else if (item.id.startsWith('map:')) {
+      this._pendingMapId = item.id.slice(4);
+      const list = [
+        { id: 'depart:plain',  label: '直接出发' },
+        { id: 'depart:double', label: '看视频 → 双倍掉落 / 经验' },
+        { id: 'depart:cancel', label: '取消' }
+      ];
+      return this.setData({ view: 'depart_choice', cursor: 0, submenu: list });
+    } else if (item.id.startsWith('depart:')) {
+      const mode = item.id.slice(7);
+      if (mode === 'cancel') return this._back();
+      const boost = mode === 'double' ? { doubleDrop: true } : {};
+      const r = exploration.depart(player, pet, this._pendingMapId, { now: Date.now(), boost });
+      this._setNarr(r.message);
+      this._persist();
+      this.setData({ view: 'idle', cursor: 0, submenu: [] });
+    } else if (item.id === 'loot:ok') {
+      this.setData({ view: 'idle', cursor: 0, submenu: [], narration: '它静静地呼吸着…' });
+      this._lootShown = false;
     }
   },
 
@@ -184,12 +226,36 @@ Page({
     const dialog = pickDialog(type, pet.personality);
     this._setNarr(dialog || result.message);
     this._persist();
-    // 食物 / 药品消费完后回主菜单
     if (type === 'feed' || type === 'use_medicine') {
       this.setData({ view: 'main_menu', cursor: 0, submenu: [] });
     } else if (this.data.view !== 'idle') {
       this.setData({ view: 'idle', cursor: 0, submenu: [] });
     }
+  },
+
+  _openLootModal() {
+    const pet = this.data.pet;
+    const player = this.data.player;
+    const result = exploration.complete(player, pet, { now: Date.now() });
+    if (!result.success) return;
+
+    const lines = [];
+    for (const d of result.drops) {
+      const meta = ITEMS[d.itemId];
+      lines.push(`${meta ? meta.name : d.itemId}${d.pityTriggered ? '·保底' : ''}`);
+    }
+    lines.push(`怪豆+${result.beans}`);
+    if (result.event) lines.push(`★ ${result.event.text}`);
+
+    const submenu = [{ id: 'loot:ok', label: '收下（按 B）' }];
+    this.setData({
+      view: 'loot_modal',
+      cursor: 0,
+      submenu,
+      narration: lines.join(' · ')
+    });
+    this._lootShown = true;
+    this._persist();
   },
 
   _setNarr(text) { this.setData({ narration: text }); },
@@ -208,18 +274,25 @@ Page({
     const now = Date.now();
     applyDecay(pet, now - pet.lastUpdate);
     pet.lastUpdate = now;
+
+    // 探索完成时点亮信件指示槽
+    if (exploration.isExplorationComplete(pet, now)) {
+      this.setData({ indicators: { ...this.data.indicators, message: true } });
+    }
+
     this._persist();
   },
 
   _refreshIndicators() {
     const pet = this.data.pet;
     if (!pet) return;
+    const messageActive = exploration.isExplorationComplete(pet, Date.now());
     this.setData({
       indicators: {
         hunger: pet.stats.hunger < 30,
         sleepy: pet.stats.energy < 30,
         warning: pet.stats.health < 30 || (pet.diseases || []).length > 0,
-        message: false
+        message: messageActive
       },
       ledAlert: pet.stats.health < 30
     });
@@ -277,36 +350,62 @@ Page({
 
     drawStatusBar(ctx, pet, { x: 0, y: 0, width: w, height: 32 });
 
-    // 怪豆余额（状态条下方右侧）
     const beans = this.data.player ? this.data.player.currency.beans : 0;
     ctx.fillStyle = COLOR_PIXEL;
     ctx.font = 'bold 14px sans-serif';
     ctx.textBaseline = 'top';
     ctx.textAlign = 'right';
     ctx.fillText(`怪豆 ${beans}`, w - 8, 36);
-    ctx.textAlign = 'left';  // 重置，避免影响后续绘制
+    ctx.textAlign = 'left';
 
-    if (this.data.view === 'idle' || pet.stage === 'egg') {
-      // 主屏：渲染 sprite + 叙事
-      const sprite = SPRITES[pet.stage] || eggSprite;
-      const t = Date.now() - this._startTime;
-      const frame = frameAt(sprite, t);
-      const scale = Math.min(
-        Math.floor((w * 0.6) / sprite.width),
-        Math.floor((h * 0.55) / sprite.height)
-      );
-      const px = (w - sprite.width * scale) / 2;
-      const py = (h - sprite.height * scale) / 2;
-      drawBitmap(ctx, frame.bitmap, { x: px, y: py, scale, color: COLOR_PIXEL });
+    const view = this.data.view;
+    const exploring = exploration.isExplorationActive(pet) && !exploration.isExplorationComplete(pet, Date.now());
+    const explorationDone = exploration.isExplorationComplete(pet, Date.now());
 
-      if (pet.stage === 'egg') {
-        ctx.font = '11px sans-serif';
+    if (view === 'idle' || pet.stage === 'egg') {
+      // 主屏：渲染 sprite 或探索倒计时
+      if (exploring) {
         ctx.fillStyle = COLOR_PIXEL;
-        ctx.textBaseline = 'bottom';
-        ctx.fillText(`暖蛋 ${pet.eggTaps}/5`, w - 70, h - 30);
+        ctx.textBaseline = 'middle';
+        ctx.textAlign = 'center';
+        ctx.font = 'bold 18px sans-serif';
+        const map = MAPS[pet.exploration.mapId];
+        ctx.fillText(`探索：${map.name}`, w / 2, h / 2 - 16);
+        const remainMs = pet.exploration.returnAt - Date.now();
+        const remainMin = Math.max(0, Math.ceil(remainMs / 60000));
+        ctx.font = '16px sans-serif';
+        ctx.fillText(`剩余 ${remainMin} 分钟`, w / 2, h / 2 + 14);
+        ctx.textAlign = 'left';
+      } else if (explorationDone) {
+        ctx.fillStyle = COLOR_PIXEL;
+        ctx.textBaseline = 'middle';
+        ctx.textAlign = 'center';
+        ctx.font = 'bold 18px sans-serif';
+        ctx.fillText('它回来了！', w / 2, h / 2 - 10);
+        ctx.font = '14px sans-serif';
+        ctx.fillText('按任意键查看', w / 2, h / 2 + 14);
+        ctx.textAlign = 'left';
+      } else {
+        const sprite = SPRITES[pet.stage] || eggSprite;
+        const t = Date.now() - this._startTime;
+        const frame = frameAt(sprite, t);
+        const scale = Math.min(
+          Math.floor((w * 0.6) / sprite.width),
+          Math.floor((h * 0.55) / sprite.height)
+        );
+        const px = (w - sprite.width * scale) / 2;
+        const py = (h - sprite.height * scale) / 2;
+        drawBitmap(ctx, frame.bitmap, { x: px, y: py, scale, color: COLOR_PIXEL });
+
+        if (pet.stage === 'egg') {
+          ctx.font = '11px sans-serif';
+          ctx.fillStyle = COLOR_PIXEL;
+          ctx.textBaseline = 'bottom';
+          ctx.fillText(`暖蛋 ${pet.eggTaps}/5`, w - 70, h - 30);
+        }
       }
     } else {
-      // 菜单视图（菜单从怪豆下方开始）
+      // 菜单视图
       const items = this._currentItems().map(it => it.label);
       drawMenu(ctx, items, this.data.cursor, { x: 12, y: 60, width: w - 24, lineHeight: 26, fontSize: 17 });
     }
