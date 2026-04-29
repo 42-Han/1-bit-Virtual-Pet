@@ -277,12 +277,14 @@ Page({
 
     drawStatusBar(ctx, pet, { x: 0, y: 0, width: w, height: 32 });
 
-    // 怪豆余额（始终显示在状态条下方左侧）
+    // 怪豆余额（状态条下方右侧）
     const beans = this.data.player ? this.data.player.currency.beans : 0;
     ctx.fillStyle = COLOR_PIXEL;
     ctx.font = 'bold 14px sans-serif';
     ctx.textBaseline = 'top';
-    ctx.fillText(`怪豆 ${beans}`, 8, 36);
+    ctx.textAlign = 'right';
+    ctx.fillText(`怪豆 ${beans}`, w - 8, 36);
+    ctx.textAlign = 'left';  // 重置，避免影响后续绘制
 
     if (this.data.view === 'idle' || pet.stage === 'egg') {
       // 主屏：渲染 sprite + 叙事
@@ -306,7 +308,7 @@ Page({
     } else {
       // 菜单视图（菜单从怪豆下方开始）
       const items = this._currentItems().map(it => it.label);
-      drawMenu(ctx, items, this.data.cursor, { x: 12, y: 60, width: w - 24, lineHeight: 28, fontSize: 18 });
+      drawMenu(ctx, items, this.data.cursor, { x: 12, y: 60, width: w - 24, lineHeight: 26, fontSize: 17 });
     }
 
     drawNarration(ctx, this.data.narration, { x: 10, y: h - 18, maxWidth: w - 20 });
