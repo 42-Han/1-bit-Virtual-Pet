@@ -327,11 +327,8 @@ Page({
     if (type === 'feed') ach.unlockAchievement(player, 'first_feed');
     ach.checkAchievements(player, pet);
     this._persist();
-    if (type === 'feed' || type === 'use_medicine') {
-      this.setData({ view: 'main_menu', cursor: 0, submenu: [] });
-    } else if (this.data.view !== 'idle') {
-      this.setData({ view: 'idle', cursor: 0, submenu: [] });
-    }
+    // 所有成功的动作都回主屏播动画
+    this.setData({ view: 'idle', cursor: 0, submenu: [] });
   },
 
   _triggerAnim(actionType) {
@@ -574,23 +571,28 @@ Page({
         }
       }
     } else if (view === 'main_menu') {
-      // 主菜单：网格 icon
       drawGridMenu(ctx, MAIN_MENU, this.data.cursor, {
         x: 6, y: contentTop, width: w - 12, height: contentH,
-        cols: 3, iconScale: 2
+        cols: 3, iconScale: 3
       });
     } else {
-      // 子菜单：文字列表（食物/药品/商店/图鉴等）
+      // 子菜单：文字列表（食物/药品/商店/图鉴等），严格限制在 contentH 内
       const items = this._currentItems().map(it => it.label);
       drawMenu(ctx, items, this.data.cursor, {
         x: 12, y: contentTop + 4,
-        width: w - 24, lineHeight: 26, fontSize: 17
+        width: w - 24, lineHeight: 26, fontSize: 17,
+        maxHeight: contentH - 8
       });
     }
 
     // 叙事区分隔线 + 文字
     ctx.fillStyle = COLOR_PIXEL;
     ctx.fillRect(8, contentBottom, w - 16, 1);
-    drawNarration(ctx, this.data.narration, { x: 10, y: contentBottom + NARR_H / 2, maxWidth: w - 20 });
+    // 主菜单时叙事区显示当前光标的 label
+    let narrText = this.data.narration;
+    if (view === 'main_menu') {
+      narrText = '· ' + MAIN_MENU[this.data.cursor].label;
+    }
+    drawNarration(ctx, narrText, { x: 10, y: contentBottom + NARR_H / 2, maxWidth: w - 20 });
   }
 });

@@ -49,16 +49,16 @@ const ICONS = {
     [0,0,0,0,1,1,0,0,0,0]
   ],
   sleep: [
-    [1,1,1,1,1,1,1,0,0,0],
+    [1,1,1,1,1,1,1,1,1,1],
+    [1,1,1,1,1,1,1,1,0,0],
+    [0,0,0,0,0,0,1,1,0,0],
     [0,0,0,0,0,1,1,0,0,0],
     [0,0,0,0,1,1,0,0,0,0],
     [0,0,0,1,1,0,0,0,0,0],
     [0,0,1,1,0,0,0,0,0,0],
-    [0,1,1,0,0,0,0,1,1,1],
-    [1,1,1,1,1,1,1,0,0,1],
-    [0,0,0,0,0,0,0,0,1,1],
-    [0,0,0,0,0,0,0,1,1,0],
-    [0,0,0,0,0,0,1,1,1,1]
+    [0,0,1,1,0,0,0,0,0,0],
+    [1,1,1,1,1,1,1,1,1,1],
+    [1,1,1,1,1,1,1,1,1,1]
   ],
   medicine: [
     [0,0,0,1,1,1,1,0,0,0],
@@ -77,12 +77,12 @@ const ICONS = {
     [0,0,0,1,1,1,1,0,0,0],
     [0,0,1,1,1,1,1,1,0,0],
     [0,1,1,1,1,1,1,1,1,0],
-    [1,1,1,0,1,1,0,1,1,1],
-    [1,1,1,0,0,0,0,1,1,1],
+    [1,1,1,1,1,1,1,1,1,1],
+    [1,1,1,1,1,1,1,1,1,1],
     [0,1,1,1,1,1,1,1,1,0],
-    [0,1,1,1,1,1,1,1,1,0],
-    [0,0,1,1,0,0,1,1,0,0],
-    [0,0,1,1,0,0,1,1,0,0]
+    [0,0,1,1,1,1,1,1,0,0],
+    [0,0,0,1,1,1,1,0,0,0],
+    [0,0,0,0,1,1,0,0,0,0]
   ],
   shop: [
     [0,0,1,1,1,1,1,1,0,0],
@@ -126,40 +126,37 @@ function drawIcon(ctx, iconId, x, y, scale, color = COLOR_PIXEL) {
 }
 
 /**
- * 网格菜单：将 items 按 cols 列排列为方形 icon + 标签。
+ * 网格菜单：方形 icon 网格，**不绘制标签**（标签由调用方显示在叙事区）。
  * items: [{ id, label, icon }]
  */
-function drawGridMenu(ctx, items, cursor, { x, y, width, height, cols = 3, iconScale = 2 }) {
+function drawGridMenu(ctx, items, cursor, { x, y, width, height, cols = 3, iconScale = 3 }) {
   const cellW = width / cols;
   const rows = Math.ceil(items.length / cols);
   const cellH = Math.min(height / rows, cellW);
 
-  ctx.font = '12px sans-serif';
-  ctx.textBaseline = 'middle';
-
   for (let i = 0; i < items.length; i++) {
     const r = Math.floor(i / cols);
     const c = i % cols;
-    const cx = x + c * cellW + cellW / 2;
-    const cy = y + r * cellH + cellH / 2;
+    const cellX = x + c * cellW;
+    const cellY = y + r * cellH;
+    const cx = cellX + cellW / 2;
+    const cy = cellY + cellH / 2;
 
-    // 选中：背景框
+    // 选中：实心填充背景 + 反色 icon
     if (i === cursor) {
+      ctx.fillStyle = COLOR_PIXEL;
+      ctx.fillRect(cellX + 4, cellY + 2, cellW - 8, cellH - 4);
+    } else {
+      // 非选中：细线描边
       ctx.strokeStyle = COLOR_PIXEL;
-      ctx.lineWidth = 2;
-      ctx.strokeRect(x + c * cellW + 4, y + r * cellH + 2, cellW - 8, cellH - 4);
+      ctx.lineWidth = 1;
+      ctx.strokeRect(cellX + 4, cellY + 2, cellW - 8, cellH - 4);
     }
 
-    // icon 居中（10×10 × scale）
     const iconW = 10 * iconScale;
-    drawIcon(ctx, items[i].icon || items[i].id, cx - iconW / 2, cy - iconW / 2 - 6, iconScale);
-
-    // 标签
-    ctx.fillStyle = COLOR_PIXEL;
-    ctx.textAlign = 'center';
-    ctx.fillText(items[i].label, cx, cy + cellH / 2 - 8);
+    const iconColor = (i === cursor) ? '#88a08a' : COLOR_PIXEL;  // 选中反色
+    drawIcon(ctx, items[i].icon || items[i].id, cx - iconW / 2, cy - iconW / 2, iconScale, iconColor);
   }
-  ctx.textAlign = 'left';
 }
 
 module.exports = { ICONS, drawIcon, drawGridMenu, COLOR_PIXEL };
