@@ -13,7 +13,7 @@ const lc = require('../../core/lifecycle');
 const { drawBitmap } = require('../../render/sprite');
 const { frameAt } = require('../../render/animation');
 const { drawStatusBar, drawNarration, COLOR_PIXEL } = require('../../render/ui');
-const { drawMenu } = require('../../render/menu');
+const { drawMenu, drawIconList } = require('../../render/menu');
 const { drawGridMenu } = require('../../render/icons');
 const eggSprite = require('../../data/sprites/egg.js');
 const larvaSprite = require('../../data/sprites/larva.js');
@@ -122,6 +122,12 @@ Page({
       return;
     }
 
+    // 探索中：完全锁定其他互动
+    if (exploration.isExplorationActive(pet) && !exploration.isExplorationComplete(pet, Date.now())) {
+      this._setNarr('它正在外面，回来后再说');
+      return;
+    }
+
     if (view === 'idle') {
       if (key === 'A') this.setData({ view: 'main_menu', cursor: 0 });
       return;
@@ -151,7 +157,7 @@ Page({
     const { view } = this.data;
     if (view === 'main_menu') {
       this.setData({ view: 'idle', cursor: 0 });
-    } else if (view === 'encyc_list') {
+    } else if (view === 'encyc_list' || view === 'encyc_ach_list') {
       this.setData({
         view: 'encyc_menu', cursor: 0,
         submenu: [
@@ -243,8 +249,9 @@ Page({
         if (entries.length === 0) entries = [{ id: 'noop', label: '（暂无封存档案）' }];
       } else if (tab === 'ach') {
         entries = ach.listAll(player).map(a => ({
-          id: 'noop', label: `${a.unlocked ? '✓' : '·'} ${a.name}`
+          id: 'noop', label: a.name, icon: a.icon || 'trophy', dim: !a.unlocked
         }));
+        return this.setData({ view: 'encyc_ach_list', cursor: 0, submenu: entries });
       }
       return this.setData({ view: 'encyc_list', cursor: 0, submenu: entries });
     }
@@ -575,8 +582,14 @@ Page({
         x: 6, y: contentTop, width: w - 12, height: contentH,
         cols: 3, iconScale: 3
       });
+    } else if (view === 'encyc_ach_list') {
+      // 成就列表：icon + 标签
+      drawIconList(ctx, this.data.submenu, this.data.cursor, {
+        x: 12, y: contentTop + 4,
+        width: w - 24, lineHeight: 30, fontSize: 15,
+        maxHeight: contentH - 8, iconScale: 2
+      });
     } else {
-      // 子菜单：文字列表（食物/药品/商店/图鉴等），严格限制在 contentH 内
       const items = this._currentItems().map(it => it.label);
       drawMenu(ctx, items, this.data.cursor, {
         x: 12, y: contentTop + 4,
