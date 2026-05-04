@@ -14,6 +14,7 @@ const { drawBitmap } = require('../../render/sprite');
 const { frameAt } = require('../../render/animation');
 const { drawStatusBar, drawNarration, COLOR_PIXEL } = require('../../render/ui');
 const { drawMenu } = require('../../render/menu');
+const { drawGridMenu } = require('../../render/icons');
 const eggSprite = require('../../data/sprites/egg.js');
 const larvaSprite = require('../../data/sprites/larva.js');
 const FOODS = require('../../data/foods.js');
@@ -25,15 +26,15 @@ const TICK_MS = 30 * 1000;
 const SPRITES = { egg: eggSprite, larva: larvaSprite, growth: larvaSprite, adult: larvaSprite };
 
 const MAIN_MENU = [
-  { id: 'feed',         label: '喂食' },
-  { id: 'pet',          label: '摸摸' },
-  { id: 'play',         label: '玩耍' },
-  { id: 'clean',        label: '清洁' },
-  { id: 'sleep',        label: '休眠' },
-  { id: 'medicine',     label: '药品' },
-  { id: 'explore',      label: '探索' },
-  { id: 'shop',         label: '商店' },
-  { id: 'encyclopedia', label: '图鉴' }
+  { id: 'feed',         label: '喂食',  icon: 'feed' },
+  { id: 'pet',          label: '摸摸',  icon: 'pet' },
+  { id: 'play',         label: '玩耍',  icon: 'play' },
+  { id: 'clean',        label: '清洁',  icon: 'clean' },
+  { id: 'sleep',        label: '休眠',  icon: 'sleep' },
+  { id: 'medicine',     label: '药品',  icon: 'medicine' },
+  { id: 'explore',      label: '探索',  icon: 'explore' },
+  { id: 'shop',         label: '商店',  icon: 'shop' },
+  { id: 'encyclopedia', label: '图鉴',  icon: 'encyclopedia' }
 ];
 
 Page({
@@ -321,15 +322,56 @@ Page({
     }
     const dialog = pickDialog(type, pet.personality);
     this._setNarr(dialog || result.message);
-    // 首次喂食成就
+    // 触发动画
+    this._triggerAnim(type);
     if (type === 'feed') ach.unlockAchievement(player, 'first_feed');
-    // 自动检查成就
     ach.checkAchievements(player, pet);
     this._persist();
     if (type === 'feed' || type === 'use_medicine') {
       this.setData({ view: 'main_menu', cursor: 0, submenu: [] });
     } else if (this.data.view !== 'idle') {
       this.setData({ view: 'idle', cursor: 0, submenu: [] });
+    }
+  },
+
+  _triggerAnim(actionType) {
+    // 不同动作映射不同动画
+    const animMap = {
+      feed:  { type: 'bounce', duration: 700 },
+      pet:   { type: 'pulse',  duration: 500 },
+      hug:   { type: 'pulse',  duration: 500 },
+      play:  { type: 'shake',  duration: 800 },
+      clean: { type: 'glow',   duration: 800 },
+      sleep: { type: 'fade',   duration: 1000 },
+      use_medicine: { type: 'glow', duration: 800 }
+    };
+    const anim = animMap[actionType];
+    if (anim) {
+      this._anim = { ...anim, start: Date.now() };
+    }
+  },
+
+  _getAnimOffset() {
+    if (!this._anim) return { x: 0, y: 0, scale: 1, alpha: 1 };
+    const elapsed = Date.now() - this._anim.start;
+    if (elapsed >= this._anim.duration) {
+      this._anim = null;
+      return { x: 0, y: 0, scale: 1, alpha: 1 };
+    }
+    const progress = elapsed / this._anim.duration;  // 0..1
+    switch (this._anim.type) {
+      case 'bounce':
+        return { x: 0, y: -Math.sin(progress * Math.PI) * 10, scale: 1, alpha: 1 };
+      case 'pulse':
+        return { x: 0, y: 0, scale: 1 + Math.sin(progress * Math.PI) * 0.15, alpha: 1 };
+      case 'shake':
+        return { x: Math.sin(progress * Math.PI * 6) * 6, y: 0, scale: 1, alpha: 1 };
+      case 'glow':
+        return { x: 0, y: 0, scale: 1, alpha: 0.5 + Math.abs(Math.sin(progress * Math.PI * 2)) * 0.5 };
+      case 'fade':
+        return { x: 0, y: 0, scale: 1, alpha: 1 - progress * 0.5 };
+      default:
+        return { x: 0, y: 0, scale: 1, alpha: 1 };
     }
   },
 
@@ -455,6 +497,12 @@ Page({
       return;
     }
 
+    // 布局区域：状态条 0..32 / 怪豆行 32..56 / 内容区 56..(h-NARR_H) / 叙事区 (h-NARR_H)..h
+    const NARR_H = 36;
+    const contentTop = 56;
+    const contentBottom = h - NARR_H;
+    const contentH = contentBottom - contentTop;
+
     drawStatusBar(ctx, pet, { x: 0, y: 0, width: w, height: 32 });
 
     const beans = this.data.player ? this.data.player.currency.beans : 0;
@@ -470,14 +518,15 @@ Page({
     const explorationDone = exploration.isExplorationComplete(pet, Date.now());
 
     if (view === 'idle' || pet.stage === 'egg') {
+      const cy = contentTop + contentH / 2;
       if (pet.status === 'sleeping') {
         ctx.fillStyle = COLOR_PIXEL;
         ctx.textBaseline = 'middle';
         ctx.textAlign = 'center';
         ctx.font = 'bold 22px sans-serif';
-        ctx.fillText('它沉睡了', w / 2, h / 2 - 18);
+        ctx.fillText('它沉睡了', w / 2, cy - 18);
         ctx.font = '14px sans-serif';
-        ctx.fillText('按 A 选择 · 唤醒 / 封存', w / 2, h / 2 + 14);
+        ctx.fillText('按 A 选择 · 唤醒 / 封存', w / 2, cy + 14);
         ctx.textAlign = 'left';
       } else if (exploring) {
         ctx.fillStyle = COLOR_PIXEL;
@@ -485,45 +534,63 @@ Page({
         ctx.textAlign = 'center';
         ctx.font = 'bold 18px sans-serif';
         const map = MAPS[pet.exploration.mapId];
-        ctx.fillText(`探索：${map.name}`, w / 2, h / 2 - 16);
+        ctx.fillText(`探索：${map.name}`, w / 2, cy - 16);
         const remainMs = pet.exploration.returnAt - Date.now();
         const remainMin = Math.max(0, Math.ceil(remainMs / 60000));
         ctx.font = '16px sans-serif';
-        ctx.fillText(`剩余 ${remainMin} 分钟`, w / 2, h / 2 + 14);
+        ctx.fillText(`剩余 ${remainMin} 分钟`, w / 2, cy + 14);
         ctx.textAlign = 'left';
       } else if (explorationDone) {
         ctx.fillStyle = COLOR_PIXEL;
         ctx.textBaseline = 'middle';
         ctx.textAlign = 'center';
         ctx.font = 'bold 18px sans-serif';
-        ctx.fillText('它回来了！', w / 2, h / 2 - 10);
+        ctx.fillText('它回来了！', w / 2, cy - 10);
         ctx.font = '14px sans-serif';
-        ctx.fillText('按任意键查看', w / 2, h / 2 + 14);
+        ctx.fillText('按任意键查看', w / 2, cy + 14);
         ctx.textAlign = 'left';
       } else {
         const sprite = SPRITES[pet.stage] || eggSprite;
         const t = Date.now() - this._startTime;
         const frame = frameAt(sprite, t);
-        const scale = Math.min(
+        const baseScale = Math.min(
           Math.floor((w * 0.6) / sprite.width),
-          Math.floor((h * 0.55) / sprite.height)
+          Math.floor((contentH * 0.85) / sprite.height)
         );
-        const px = (w - sprite.width * scale) / 2;
-        const py = (h - sprite.height * scale) / 2;
+        const anim = this._getAnimOffset();
+        const scale = Math.max(1, Math.round(baseScale * anim.scale));
+        const px = (w - sprite.width * scale) / 2 + anim.x;
+        const py = contentTop + (contentH - sprite.height * scale) / 2 + anim.y;
+
+        if (anim.alpha < 1) ctx.globalAlpha = anim.alpha;
         drawBitmap(ctx, frame.bitmap, { x: px, y: py, scale, color: COLOR_PIXEL });
+        if (anim.alpha < 1) ctx.globalAlpha = 1;
 
         if (pet.stage === 'egg') {
           ctx.font = '11px sans-serif';
           ctx.fillStyle = COLOR_PIXEL;
           ctx.textBaseline = 'bottom';
-          ctx.fillText(`暖蛋 ${pet.eggTaps}/5`, w - 70, h - 30);
+          ctx.fillText(`暖蛋 ${pet.eggTaps}/5`, w - 70, contentBottom - 6);
         }
       }
+    } else if (view === 'main_menu') {
+      // 主菜单：网格 icon
+      drawGridMenu(ctx, MAIN_MENU, this.data.cursor, {
+        x: 6, y: contentTop, width: w - 12, height: contentH,
+        cols: 3, iconScale: 2
+      });
     } else {
+      // 子菜单：文字列表（食物/药品/商店/图鉴等）
       const items = this._currentItems().map(it => it.label);
-      drawMenu(ctx, items, this.data.cursor, { x: 12, y: 60, width: w - 24, lineHeight: 26, fontSize: 17 });
+      drawMenu(ctx, items, this.data.cursor, {
+        x: 12, y: contentTop + 4,
+        width: w - 24, lineHeight: 26, fontSize: 17
+      });
     }
 
-    drawNarration(ctx, this.data.narration, { x: 10, y: h - 18, maxWidth: w - 20 });
+    // 叙事区分隔线 + 文字
+    ctx.fillStyle = COLOR_PIXEL;
+    ctx.fillRect(8, contentBottom, w - 16, 1);
+    drawNarration(ctx, this.data.narration, { x: 10, y: contentBottom + NARR_H / 2, maxWidth: w - 20 });
   }
 });
