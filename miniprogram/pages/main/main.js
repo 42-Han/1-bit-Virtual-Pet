@@ -129,7 +129,10 @@ Page({
     }
 
     if (view === 'idle') {
-      if (key === 'A') this.setData({ view: 'main_menu', cursor: 0 });
+      if (key === 'A') {
+        this.setData({ view: 'main_menu', cursor: 0 });
+        this._setNarr('· ' + MAIN_MENU[0].label);
+      }
       return;
     }
 
@@ -139,7 +142,12 @@ Page({
       return;
     }
     if (key === 'A') {
-      this.setData({ cursor: (cursor + 1) % items.length });
+      const next = (cursor + 1) % items.length;
+      this.setData({ cursor: next });
+      // 主菜单时同步更新叙事区为光标项的中文名
+      if (view === 'main_menu') {
+        this._setNarr('· ' + MAIN_MENU[next].label);
+      }
     } else if (key === 'B') {
       this._selectMenu(items[cursor]);
     } else if (key === 'C') {
@@ -598,14 +606,7 @@ Page({
       });
     }
 
-    // 叙事区分隔线 + 文字
-    ctx.fillStyle = COLOR_PIXEL;
-    ctx.fillRect(8, contentBottom, w - 16, 1);
-    // 主菜单时叙事区显示当前光标的 label
-    let narrText = this.data.narration;
-    if (view === 'main_menu') {
-      narrText = '· ' + MAIN_MENU[this.data.cursor].label;
-    }
-    drawNarration(ctx, narrText, { x: 10, y: contentBottom + NARR_H / 2, maxWidth: w - 20 });
+    // 叙事区文字（无分隔线）
+    drawNarration(ctx, this.data.narration, { x: 10, y: contentBottom + NARR_H / 2, maxWidth: w - 20 });
   }
 });
