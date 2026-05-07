@@ -15,6 +15,7 @@ const { frameAt } = require('../../render/animation');
 const { drawStatusBar, drawNarration, COLOR_PIXEL } = require('../../render/ui');
 const { drawMenu, drawIconList } = require('../../render/menu');
 const { drawGridMenu } = require('../../render/icons');
+const { drawEvolutionCeremony, drawLevelUp } = require('../../render/fx');
 const eggSprite = require('../../data/sprites/egg.js');
 const larvaSprite = require('../../data/sprites/larva.js');
 const growthSprite = require('../../data/sprites/growth.js');
@@ -348,6 +349,9 @@ Page({
 
   _runAction(type, payload) {
     const { player, pet } = this.data;
+    const beforeLevel = pet.level;
+    const beforeStage = pet.stage;
+    const beforeBranch = pet.branch;
     const result = applyAction(player, pet, type, payload);
     if (!result.success) {
       this._setNarr(result.message);
@@ -355,12 +359,16 @@ Page({
     }
     const dialog = pickDialog(type, pet.personality);
     this._setNarr(dialog || result.message);
-    // 触发动画
     this._triggerAnim(type);
     if (type === 'feed') ach.unlockAchievement(player, 'first_feed');
+    // 升级或进化（动作可能让经验涨进新阶段）
+    if (pet.level > beforeLevel) this._triggerLevelUp(pet.level);
+    const evolvedNow = tryEvolve(pet, { now: Date.now() });
+    if (evolvedNow || pet.stage !== beforeStage || pet.branch !== beforeBranch) {
+      this._triggerEvolution();
+    }
     ach.checkAchievements(player, pet);
     this._persist();
-    // 所有成功的动作都回主屏播动画
     this.setData({ view: 'idle', cursor: 0, submenu: [] });
   },
 
@@ -439,13 +447,21 @@ Page({
     pet.eggTaps += 1;
     const evolved = tryEvolve(pet, { now: Date.now() });
     if (evolved) {
+      this._triggerEvolution();
       this._setNarr('它孵化了！');
-      // 进化时检查成就
       ach.checkAchievements(this.data.player, pet);
     } else {
       this._setNarr(`暖蛋中… ${pet.eggTaps}/5`);
     }
     this._persist();
+  },
+
+  _triggerEvolution() {
+    this._evolutionAnim = { start: Date.now(), duration: 2400 };
+  },
+
+  _triggerLevelUp(newLevel) {
+    this._levelUpAnim = { start: Date.now(), duration: 1200, level: newLevel };
   },
 
   _onTick() {
@@ -626,5 +642,27 @@ Page({
 
     // 叙事区文字（无分隔线）
     drawNarration(ctx, this.data.narration, { x: 10, y: contentBottom + NARR_H / 2, maxWidth: w - 20 });
+
+    // 进化仪式（覆盖一切）
+    if (this._evolutionAnim) {
+      const elapsed = Date.now() - this._evolutionAnim.start;
+      const progress = elapsed / this._evolutionAnim.duration;
+      if (progress >= 1) {
+        this._evolutionAnim = null;
+      } else {
+        drawEvolutionCeremony(ctx, progress, w, h);
+      }
+    }
+
+    // 升级闪光（叠加）
+    if (this._levelUpAnim) {
+      const elapsed = Date.now() - this._levelUpAnim.start;
+      const progress = elapsed / this._levelUpAnim.duration;
+      if (progress >= 1) {
+        this._levelUpAnim = null;
+      } else {
+        drawLevelUp(ctx, progress, w, h, this._levelUpAnim.level);
+      }
+    }
   }
 });
