@@ -141,6 +141,12 @@ Page({
     const { pet, view, cursor } = this.data;
     if (!pet) return;
 
+    if (view === 'play_game') {
+      if (key === 'B') this._onPlayHit();
+      else if (key === 'C') this._endPlayGame(true);
+      return;
+    }
+
     if (pet.stage === 'egg') {
       if (key === 'B') this._onEggTap();
       return;
@@ -235,8 +241,12 @@ Page({
       if (list.length === 0) return this._setNarr('没有可喂的食物，去商店看看');
       return this.setData({ view: 'food_menu', cursor: 0, submenu: list });
     }
-    if (item.id === 'pet' || item.id === 'play' || item.id === 'clean') {
+    if (item.id === 'pet' || item.id === 'clean') {
       return this._runAction(item.id);
+    }
+    if (item.id === 'play') {
+      if (this.data.pet.stats.energy < 5) return this._setNarr('它太累了，玩不动');
+      return this._startPlayGame();
     }
     if (item.id === 'sleep') {
       return this._runAction('sleep', { minutes: 60, now: Date.now() });
@@ -470,6 +480,123 @@ Page({
     }
   },
 
+  _startPlayGame() {
+    const now = Date.now();
+    const targets = [];
+    const total = 6;
+    for (let i = 0; i < total; i++) {
+      targets.push({ id: i, enterAt: now + 1000 + i * 800, hit: null });
+    }
+    this._playGame = {
+      startedAt: now,
+      duration: 1000 + total * 800 + 500,  // 6.3s
+      targets,
+      hits: { perfect: 0, good: 0, miss: 0 }
+    };
+    this.setData({ view: 'play_game' });
+  },
+
+  _onPlayHit() {
+    const game = this._playGame;
+    if (!game) return;
+    const now = Date.now();
+    let best = null;
+    let bestDelta = Infinity;
+    for (const t of game.targets) {
+      if (t.hit !== null) continue;
+      const delta = Math.abs(now - t.enterAt);
+      if (delta < bestDelta && delta < 400) {
+        best = t;
+        bestDelta = delta;
+      }
+    }
+    if (!best) return;
+    if (bestDelta < 100) {
+      best.hit = 'perfect';
+      game.hits.perfect++;
+    } else if (bestDelta < 250) {
+      best.hit = 'good';
+      game.hits.good++;
+    } else {
+      best.hit = 'miss';
+      game.hits.miss++;
+    }
+  },
+
+  _endPlayGame(canceled = false) {
+    const game = this._playGame;
+    if (!game) return;
+    for (const t of game.targets) {
+      if (t.hit === null) {
+        t.hit = 'miss';
+        game.hits.miss++;
+      }
+    }
+    const { player, pet } = this.data;
+    if (!canceled) {
+      pet.stats.energy = Math.max(0, pet.stats.energy - 5);
+      const baseExp = 5;
+      const bonus = game.hits.perfect * 2 + game.hits.good * 1;
+      const { gainExp } = require('../../core/xp');
+      gainExp(pet, baseExp + bonus, 'play');
+      this._setNarr(`完美 ${game.hits.perfect} · 良好 ${game.hits.good} · 失误 ${game.hits.miss}（经验 +${baseExp + bonus}）`);
+      this._triggerAnim('play');
+    } else {
+      this._setNarr('结束游戏');
+    }
+    this._playGame = null;
+    this.setData({ view: 'idle' });
+    this._persist();
+  },
+
+  _renderPlayGame(ctx, w, h, top, bottom) {
+    const game = this._playGame;
+    if (!game) return;
+    const elapsed = Date.now() - game.startedAt;
+    const remain = game.duration - elapsed;
+    if (remain <= 0) {
+      setTimeout(() => this._endPlayGame(false), 0);
+      return;
+    }
+
+    ctx.fillStyle = COLOR_PIXEL;
+    ctx.textBaseline = 'top';
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 16px sans-serif';
+    ctx.fillText('节奏游戏', w / 2, top + 4);
+    ctx.font = '13px sans-serif';
+    ctx.fillText(`剩余 ${Math.ceil(remain / 1000)} 秒 · 按 B 命中`, w / 2, top + 24);
+
+    // 判定区
+    const trackY = top + Math.floor((bottom - top) * 0.55);
+    const judgeX = w / 2;
+    const judgeW = 16;
+    ctx.fillRect(judgeX - judgeW / 2, trackY - 2, judgeW, 4);
+    ctx.fillRect(judgeX - 1, trackY - 16, 2, 32);
+
+    // 目标
+    const SLIDE_MS = 2200;
+    const trackHalfW = (w - 30) / 2;
+    for (const t of game.targets) {
+      const dx = (t.enterAt - Date.now()) / SLIDE_MS;
+      if (dx > 1.2 || dx < -0.4) continue;
+      const x = judgeX + dx * trackHalfW;
+      let color = COLOR_PIXEL;
+      let size = 14;
+      if (t.hit === 'perfect') { color = '#3aa84b'; size = 18; }
+      else if (t.hit === 'good') { color = '#7ba83a'; size = 16; }
+      else if (t.hit === 'miss') { color = '#a83a3a'; size = 12; }
+      ctx.fillStyle = color;
+      ctx.fillRect(x - size / 2, trackY - size / 2, size, size);
+    }
+
+    // 战绩
+    ctx.textAlign = 'left';
+    ctx.fillStyle = COLOR_PIXEL;
+    ctx.font = '13px sans-serif';
+    ctx.fillText(`完美 ${game.hits.perfect}  良好 ${game.hits.good}  失误 ${game.hits.miss}`, 8, bottom - 22);
+  },
+
   _openLootModal() {
     const pet = this.data.pet;
     const player = this.data.player;
@@ -681,6 +808,8 @@ Page({
         x: 6, y: contentTop, width: w - 12, height: contentH,
         cols: 3, iconScale: 3
       });
+    } else if (view === 'play_game') {
+      this._renderPlayGame(ctx, w, h, contentTop, contentBottom);
     } else if (view === 'encyc_ach_list' || view === 'daily_list') {
       drawIconList(ctx, this.data.submenu, this.data.cursor, {
         x: 12, y: contentTop + 4,
