@@ -81,6 +81,8 @@ Page({
     this._handler = ({ key }) => this._onButton(key);
     bus.on('button:press', this._handler);
     this._tick = setInterval(() => this._onTick(), TICK_MS);
+    this._ambientTick = setInterval(() => this._maybeSayAmbient(), 10000);
+    this._lastAmbient = Date.now();
   },
 
   onReady() { this._initCanvas(); },
@@ -88,7 +90,23 @@ Page({
   onUnload() {
     bus.off('button:press', this._handler);
     if (this._tick) clearInterval(this._tick);
+    if (this._ambientTick) clearInterval(this._ambientTick);
     this._stopped = true;
+  },
+
+  _maybeSayAmbient() {
+    const pet = this.data.pet;
+    if (!pet || pet.stage === 'egg') return;
+    if (pet.status !== 'alive') return;
+    if (this.data.view !== 'idle') return;
+    // 距上次至少 30s
+    const now = Date.now();
+    if (now - this._lastAmbient < 30000) return;
+    // 60% 概率（每 10s 一次 check，等价 30-90s 出现一次）
+    if (Math.random() > 0.4) return;
+    this._lastAmbient = now;
+    const text = pickDialog('ambient', pet.personality);
+    if (text) this._setNarr(text);
   },
 
   _syncFromApp(retry = 0) {
