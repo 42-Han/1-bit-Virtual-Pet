@@ -11,6 +11,8 @@ const enc = require('../../core/encyclopedia');
 const ach = require('../../core/achievements');
 const lc = require('../../core/lifecycle');
 const daily = require('../../core/daily');
+const { useItem } = require('../../core/useItem');
+const { listRecipes, craft } = require('../../core/recipes');
 const { drawBitmap } = require('../../render/sprite');
 const { frameAt } = require('../../render/animation');
 const { drawStatusBar, drawNarration, COLOR_PIXEL } = require('../../render/ui');
@@ -53,7 +55,8 @@ const MAIN_MENU = [
   { id: 'play',         label: '玩耍',  icon: 'play' },
   { id: 'clean',        label: '清洁',  icon: 'clean' },
   { id: 'sleep',        label: '休眠',  icon: 'sleep' },
-  { id: 'medicine',     label: '药品',  icon: 'medicine' },
+  { id: 'item',         label: '道具',  icon: 'medicine' },
+  { id: 'craft',        label: '合成',  icon: 'shop' },
   { id: 'explore',      label: '探索',  icon: 'explore' },
   { id: 'shop',         label: '商店',  icon: 'shop' },
   { id: 'encyclopedia', label: '图鉴',  icon: 'encyclopedia' }
@@ -252,13 +255,31 @@ Page({
     if (item.id === 'sleep') {
       return this._runAction('sleep', { minutes: 60, now: Date.now() });
     }
-    if (item.id === 'medicine') {
-      const list = inv.list(player, 'medicines').map(({ id, count }) => ({
-        id: 'med:' + id,
-        label: `${id} ×${count}`
+    if (item.id === 'item') {
+      // 道具菜单：医药 + 材料 + 合成产物（items 类）
+      const meds = inv.list(player, 'medicines').map(({ id, count }) => ({
+        id: 'med:' + id, label: `${id} ×${count}（药品）`
       }));
-      if (list.length === 0) return this._setNarr('没有药品');
-      return this.setData({ view: 'medicine_menu', cursor: 0, submenu: list });
+      const mats = inv.list(player, 'materials').map(({ id, count }) => ({
+        id: 'mat:' + id, label: `${ITEMS[id] ? ITEMS[id].name : id} ×${count}`
+      }));
+      const useables = inv.list(player, 'items').map(({ id, count }) => ({
+        id: 'usable:' + id, label: `${id} ×${count}`
+      }));
+      const list = [...meds, ...mats, ...useables];
+      if (list.length === 0) return this._setNarr('道具栏空空如也');
+      return this.setData({ view: 'item_menu', cursor: 0, submenu: list });
+    }
+    if (item.id === 'craft') {
+      const list = listRecipes(player).map(r => {
+        const inputs = r.inputs.map(i => `${ITEMS[i.id] ? ITEMS[i.id].name : i.id}×${i.count}`).join('+');
+        return {
+          id: 'craft:' + r.id,
+          label: `${r.canCraft ? '○' : '·'} ${r.name}（需 ${inputs}）`,
+          dim: !r.canCraft
+        };
+      });
+      return this.setData({ view: 'craft_menu', cursor: 0, submenu: list });
     }
     if (item.id === 'shop') {
       const list = shopList(player).map(s => ({
@@ -365,6 +386,22 @@ Page({
       this._runAction('feed', { foodId: item.id.slice(5) });
     } else if (item.id.startsWith('med:')) {
       this._runAction('use_medicine', { medicineId: item.id.slice(4) });
+    } else if (item.id.startsWith('mat:')) {
+      const matId = item.id.slice(4);
+      const r = useItem(player, this.data.pet, matId);
+      this._setNarr(r.message);
+      this._persist();
+      // 重拉道具列表
+      return this._selectMenu({ id: 'item' });
+    } else if (item.id.startsWith('usable:')) {
+      // 暂时仅显示描述（未来可绑定使用效果）
+      this._setNarr('道具暂不能直接使用');
+    } else if (item.id.startsWith('craft:')) {
+      const recipeId = item.id.slice(6);
+      const r = craft(player, recipeId);
+      this._setNarr(r.message);
+      this._persist();
+      return this._selectMenu({ id: 'craft' });
     } else if (item.id.startsWith('shop:')) {
       const itemId = item.id.slice(5);
       const ok = shopBuy(player, itemId);
@@ -855,8 +892,13 @@ Page({
       });
     } else if (view === 'play_game') {
       this._renderPlayGame(ctx, w, h, contentTop, contentBottom);
-    } else if (view === 'encyc_ach_list' || view === 'daily_list') {
-      drawIconList(ctx, this.data.submenu, this.data.cursor, {
+    } else if (view === 'encyc_ach_list' || view === 'daily_list' || view === 'craft_menu') {
+      // craft_menu items lack icon — use a placeholder
+      const items = this.data.submenu.map(it => ({
+        ...it,
+        icon: it.icon || (it.id && it.id.startsWith('craft:') ? 'shop' : 'star')
+      }));
+      drawIconList(ctx, items, this.data.cursor, {
         x: 12, y: contentTop + 4,
         width: w - 24, lineHeight: 30, fontSize: 15,
         maxHeight: contentH - 8, iconScale: 2
