@@ -1,0 +1,49 @@
+类别,资产ID,中文名/含义,目标文件路径,推荐尺寸(PNG),帧数,风格关键词,转换命令示例,优先级
+宠物,egg,蛋（孵化前）,miniprogram/data/sprites/egg.js,32x32,2,"暗色椭圆卵, 表面有触手或眼斑, 静止微动","node tools/png-to-bitmap.js egg_1.png egg_2.png --output miniprogram/data/sprites/egg",高
+宠物,larva,幼体,miniprogram/data/sprites/larva.js,32x32,2,"圆胖身体+1-2只眼+1根触手, 可爱+诡异基础形态","node tools/png-to-bitmap.js larva_1.png larva_2.png --output miniprogram/data/sprites/larva",高
+宠物,growth,成长体,miniprogram/data/sprites/growth.js,32x32,2,"幼体长大, 眼睛/触手数量增加, 身体不规则化","node tools/png-to-bitmap.js growth_1.png growth_2.png --output miniprogram/data/sprites/growth",高
+宠物,adult_feast,末段·暴食型,miniprogram/data/sprites/adult_feast.js,32x32,2,"庞大圆球+大嘴+多眼盯食, 臃肿沉重","node tools/png-to-bitmap.js feast_1.png feast_2.png --output miniprogram/data/sprites/adult_feast",高
+宠物,adult_symbiosis,末段·共生型,miniprogram/data/sprites/adult_symbiosis.js,32x32,2,"对称花瓣+触须+浮空感, 优雅诡异","node tools/png-to-bitmap.js symb_1.png symb_2.png --output miniprogram/data/sprites/adult_symbiosis",高
+宠物,adult_mutation,末段·变异型,miniprogram/data/sprites/adult_mutation.js,32x32,2,"完全不规则+5+只眼+螺旋附肢, 最猎奇","node tools/png-to-bitmap.js mut_1.png mut_2.png --output miniprogram/data/sprites/adult_mutation",高
+菜单图标,feed,喂食,miniprogram/render/icons.js (ICONS.feed),16x16,1,"碗+冒热气, 干净易识别",见下方说明,中
+菜单图标,pet,摸摸,miniprogram/render/icons.js (ICONS.pet),16x16,1,"心形或抚摸的手",见下方说明,中
+菜单图标,play,玩耍,miniprogram/render/icons.js (ICONS.play),16x16,1,"球或玩具",见下方说明,中
+菜单图标,clean,清洁,miniprogram/render/icons.js (ICONS.clean),16x16,1,"水滴或刷子",见下方说明,中
+菜单图标,sleep,休眠,miniprogram/render/icons.js (ICONS.sleep),16x16,1,"清晰的Z字或月亮",见下方说明,中
+菜单图标,medicine,药品,miniprogram/render/icons.js (ICONS.medicine),16x16,1,"胶囊或药瓶",见下方说明,中
+菜单图标,explore,探索,miniprogram/render/icons.js (ICONS.explore),16x16,1,"罗盘/地图/箭头",见下方说明,中
+菜单图标,shop,商店,miniprogram/render/icons.js (ICONS.shop),16x16,1,"硬币或店铺招牌",见下方说明,中
+菜单图标,encyclopedia,图鉴,miniprogram/render/icons.js (ICONS.encyclopedia),16x16,1,"摊开的书",见下方说明,中
+菜单图标,star,今日/任务,miniprogram/render/icons.js (ICONS.star),16x16,1,"四角或六角星",见下方说明,中
+菜单图标,trophy,成就奖杯,miniprogram/render/icons.js (ICONS.trophy),16x16,1,"奖杯",见下方说明,中
+菜单图标,egg_icon,孵化成就,miniprogram/render/icons.js (ICONS.egg_icon),16x16,1,"蛋(成就用)",见下方说明,低
+状态图标,heart,健康(心),miniprogram/render/ui.js (HEART_BITMAP),12x12,1,"经典像素心形",见下方说明,低
+状态图标,food_status,饱食条(碗),miniprogram/render/ui.js (FOOD_ICON),12x12,1,"小碗+蒸汽",见下方说明,低
+状态图标,bolt,能量条(闪电),miniprogram/render/ui.js (BOLT_ICON),12x12,1,"清晰Z形闪电",见下方说明,低
+物品,warm_stone,温热的石头,miniprogram/data/item_icons/warm_stone.js,24x24,1,"圆润鹅卵石, 表面有微光纹理",新文件;后续接入,中
+物品,leaf,一片叶子,miniprogram/data/item_icons/leaf.js,24x24,1,"完整的叶子, 带叶脉",新文件;后续接入,中
+物品,crumb,面包屑,miniprogram/data/item_icons/crumb.js,24x24,1,"几粒面包屑",新文件;后续接入,低
+物品,alien_spore,异界孢子,miniprogram/data/item_icons/alien_spore.js,24x24,1,"果冻状, 内部发光",新文件;后续接入,中
+物品,shiny_pebble,发光的小石子,miniprogram/data/item_icons/shiny_pebble.js,24x24,1,"小石子+周围光晕",新文件;后续接入,低
+物品,metal_part,金属零件,miniprogram/data/item_icons/metal_part.js,24x24,1,"生锈的螺丝或片段",新文件;后续接入,低
+物品,wet_moss,潮湿的苔藓,miniprogram/data/item_icons/wet_moss.js,24x24,1,"一团湿润苔藓, 滴水",新文件;后续接入,低
+物品,old_gear,旧齿轮,miniprogram/data/item_icons/old_gear.js,24x24,1,"齿牙磨损的齿轮",新文件;后续接入,低
+物品,rusted_key,锈蚀的钥匙,miniprogram/data/item_icons/rusted_key.js,24x24,1,"古旧钥匙, 锈迹斑斑",新文件;后续接入,中
+物品,signal_fragment,信号碎片,miniprogram/data/item_icons/signal_fragment.js,24x24,1,"破碎的电波/磁带片段",新文件;后续接入,低
+物品,battery,残存电池,miniprogram/data/item_icons/battery.js,24x24,1,"老式电池+少量电量",新文件;后续接入,低
+物品,antenna_bit,天线断片,miniprogram/data/item_icons/antenna_bit.js,24x24,1,"弯曲金属丝",新文件;后续接入,低
+物品,encoded_chip,编码芯片,miniprogram/data/item_icons/encoded_chip.js,24x24,1,"芯片+不可识别字符",新文件;后续接入,中
+物品,static_crystal,静电结晶,miniprogram/data/item_icons/static_crystal.js,24x24,1,"棱角晶体+电流弧",新文件;后续接入,中
+物品,dream_crystal,梦境结晶,miniprogram/data/item_icons/dream_crystal.js,24x24,1,"半透明晶体+轻烟",新文件;后续接入,中
+物品,blurry_symbol,模糊的符号,miniprogram/data/item_icons/blurry_symbol.js,24x24,1,"看不清的符号+残影",新文件;后续接入,中
+物品,whisper_record,低语录音,miniprogram/data/item_icons/whisper_record.js,24x24,1,"录音带+声波线",新文件;后续接入,中
+物品,paradox_petal,悖论花瓣,miniprogram/data/item_icons/paradox_petal.js,24x24,1,"花瓣+几何错位",新文件;后续接入,中
+物品,unnamed_thing,不可名状物,miniprogram/data/item_icons/unnamed_thing.js,24x24,1,"模糊扭曲的轮廓, 看不清",新文件;后续接入,高
+物品,unknown_tissue,未知组织样本,miniprogram/data/item_icons/unknown_tissue.js,24x24,1,"肉块状, 微微呼吸",新文件;后续接入,高
+物品,mutation_serum,变异试剂,miniprogram/data/item_icons/mutation_serum.js,24x24,1,"试管+发光液体",新文件;后续接入,高
+物品,silent_eye,沉默之眼,miniprogram/data/item_icons/silent_eye.js,24x24,1,"一只独立漂浮的眼睛, 直视屏幕",新文件;后续接入,高
+地图插画,window_outside,窗台外,miniprogram/data/map_arts/window_outside.js,96x64,1,"窗框+藤蔓+模糊远景, 平静",新文件;后续接入,中
+地图插画,sewer,下水道,miniprogram/data/map_arts/sewer.js,96x64,1,"管道+水洼+苔藓, 阴湿",新文件;后续接入,中
+地图插画,signal_tower,废弃信号塔,miniprogram/data/map_arts/signal_tower.js,96x64,1,"高塔+电波+夜空",新文件;后续接入,中
+地图插画,dream_edge,梦的边缘,miniprogram/data/map_arts/dream_edge.js,96x64,1,"扭曲的门+漂浮的几何体",新文件;后续接入,中
+地图插画,forbidden_room,不应存在的房间,miniprogram/data/map_arts/forbidden_room.js,96x64,1,"非欧几何的空间+一只眼",新文件;后续接入,高
