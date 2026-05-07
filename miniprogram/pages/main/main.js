@@ -423,6 +423,9 @@ Page({
     this._setNarr(dialog || result.message);
     this._triggerAnim(type);
     if (type === 'feed') {
+      this._foodFlyAnim = { start: Date.now(), duration: 600 };
+    }
+    if (type === 'feed') {
       ach.unlockAchievement(player, 'first_feed');
       daily.progressTask(player, 'feed');
     }
@@ -734,6 +737,23 @@ Page({
     this._canvas.requestAnimationFrame(draw);
   },
 
+  _updateDisplayStats() {
+    const pet = this.data.pet;
+    if (!pet) return;
+    if (!this._displayStats) {
+      this._displayStats = { ...pet.stats };
+      return;
+    }
+    for (const k of ['hunger', 'energy', 'health']) {
+      const target = pet.stats[k];
+      const cur = this._displayStats[k];
+      if (cur === target) continue;
+      const delta = target - cur;
+      const step = Math.sign(delta) * Math.min(Math.abs(delta), 1.2);
+      this._displayStats[k] = Math.abs(delta) < 0.2 ? target : cur + step;
+    }
+  },
+
   _render() {
     const ctx = this._ctx;
     const w = this._w;
@@ -750,13 +770,15 @@ Page({
       return;
     }
 
-    // 布局区域：状态条 0..32 / 怪豆行 32..56 / 内容区 56..(h-NARR_H) / 叙事区 (h-NARR_H)..h
     const NARR_H = 36;
     const contentTop = 56;
     const contentBottom = h - NARR_H;
     const contentH = contentBottom - contentTop;
 
-    drawStatusBar(ctx, pet, { x: 0, y: 0, width: w, height: 32 });
+    // 状态条用平滑值
+    this._updateDisplayStats();
+    const renderPet = { ...pet, stats: this._displayStats || pet.stats };
+    drawStatusBar(ctx, renderPet, { x: 0, y: 0, width: w, height: 32 });
 
     const beans = this.data.player ? this.data.player.currency.beans : 0;
     ctx.fillStyle = COLOR_PIXEL;
@@ -846,6 +868,22 @@ Page({
         width: w - 24, lineHeight: 26, fontSize: 17,
         maxHeight: contentH - 8
       });
+    }
+
+    // 食物飞入特效
+    if (this._foodFlyAnim) {
+      const elapsed = Date.now() - this._foodFlyAnim.start;
+      const t = elapsed / this._foodFlyAnim.duration;
+      if (t >= 1) {
+        this._foodFlyAnim = null;
+      } else {
+        const startX = w - 30, startY = 60;
+        const endX = w / 2, endY = contentTop + contentH / 2;
+        const x = startX + (endX - startX) * t;
+        const y = startY + (endY - startY) * t;
+        const { drawIcon } = require('../../render/icons');
+        drawIcon(ctx, 'feed', x - 12, y - 12, 2, COLOR_PIXEL);
+      }
     }
 
     // 叙事区文字（无分隔线）
