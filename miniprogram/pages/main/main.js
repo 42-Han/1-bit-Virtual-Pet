@@ -26,6 +26,7 @@ const adultMutationSprite = require('../../data/sprites/adult_mutation.js');
 const FOODS = require('../../data/foods.js');
 const MAPS = require('../../data/maps.js');
 const ITEMS = require('../../data/items.js');
+const EXPLORATION_LINES = require('../../data/exploration_lines.js');
 
 const app = getApp();
 const TICK_MS = 30 * 1000;
@@ -658,8 +659,30 @@ Page({
     if (exploration.isExplorationComplete(pet, now)) {
       this.setData({ indicators: { ...this.data.indicators, message: true } });
     }
+    this._maybeExplorationLine();
 
     this._persist();
+  },
+
+  _maybeExplorationLine() {
+    const pet = this.data.pet;
+    if (!exploration.isExplorationActive(pet)) return;
+    if (exploration.isExplorationComplete(pet, Date.now())) return;
+    const total = pet.exploration.returnAt - pet.exploration.departAt;
+    if (total <= 0) return;
+    const elapsed = Date.now() - pet.exploration.departAt;
+    const ratio = elapsed / total;
+    const lines = EXPLORATION_LINES[pet.exploration.mapId] || [];
+    if (!pet.exploration._line1Shown && ratio > 0.33) {
+      pet.exploration._line1Shown = true;
+      const pool = lines[0] || [];
+      if (pool.length) this._setNarr(pool[Math.floor(Math.random() * pool.length)]);
+    }
+    if (!pet.exploration._line2Shown && ratio > 0.66) {
+      pet.exploration._line2Shown = true;
+      const pool = lines[1] || [];
+      if (pool.length) this._setNarr(pool[Math.floor(Math.random() * pool.length)]);
+    }
   },
 
   _refreshIndicators() {
