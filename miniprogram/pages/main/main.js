@@ -17,13 +17,31 @@ const { drawMenu, drawIconList } = require('../../render/menu');
 const { drawGridMenu } = require('../../render/icons');
 const eggSprite = require('../../data/sprites/egg.js');
 const larvaSprite = require('../../data/sprites/larva.js');
+const growthSprite = require('../../data/sprites/growth.js');
+const adultFeastSprite = require('../../data/sprites/adult_feast.js');
+const adultSymbiosisSprite = require('../../data/sprites/adult_symbiosis.js');
+const adultMutationSprite = require('../../data/sprites/adult_mutation.js');
 const FOODS = require('../../data/foods.js');
 const MAPS = require('../../data/maps.js');
 const ITEMS = require('../../data/items.js');
 
 const app = getApp();
 const TICK_MS = 30 * 1000;
-const SPRITES = { egg: eggSprite, larva: larvaSprite, growth: larvaSprite, adult: larvaSprite };
+const SPRITES = {
+  egg: eggSprite,
+  larva: larvaSprite,
+  growth: growthSprite,
+  adult_feast: adultFeastSprite,
+  adult_symbiosis: adultSymbiosisSprite,
+  adult_mutation: adultMutationSprite
+};
+
+function spriteForPet(pet) {
+  if (pet.stage === 'adult' && pet.branch) {
+    return SPRITES['adult_' + pet.branch] || SPRITES.larva;
+  }
+  return SPRITES[pet.stage] || SPRITES.egg;
+}
 
 const MAIN_MENU = [
   { id: 'feed',         label: '喂食',  icon: 'feed' },
@@ -562,7 +580,7 @@ Page({
         ctx.fillText('按任意键查看', w / 2, cy + 14);
         ctx.textAlign = 'left';
       } else {
-        const sprite = SPRITES[pet.stage] || eggSprite;
+        const sprite = spriteForPet(pet);
         const t = Date.now() - this._startTime;
         const frame = frameAt(sprite, t);
         const baseScale = Math.min(
