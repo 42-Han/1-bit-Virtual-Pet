@@ -3,6 +3,7 @@ const { createPet } = require('./core/pet');
 const { applyDecay } = require('./core/decay');
 const { elapsedCapped } = require('./core/time');
 const { tryEvolve } = require('./core/stage');
+const daily = require('./core/daily');
 
 const KEY_PLAYER = 'player';
 
@@ -30,6 +31,9 @@ function migratePlayer(p) {
   if (!p.inheritance) p.inheritance = { bonusLevel: 0 };
   if (!p.flags) p.flags = {};
   if (!p.inventory.mementos) p.inventory.mementos = [];
+  if (!p.daily || typeof p.daily.dateStr === 'undefined') {
+    p.daily = { dateStr: '', tasks: {}, claimed: false, rewardClaimed: false };
+  }
 }
 
 function loadPlayer() {
@@ -58,6 +62,7 @@ App({
     let player = loadPlayer();
     if (!player) player = defaultPlayer();
     else migratePlayer(player);
+    daily.checkAndReset(player);
     savePlayer(player);
 
     this.globalData.pet = pet;

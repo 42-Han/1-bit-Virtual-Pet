@@ -10,6 +10,7 @@ const exploration = require('../../core/exploration');
 const enc = require('../../core/encyclopedia');
 const ach = require('../../core/achievements');
 const lc = require('../../core/lifecycle');
+const daily = require('../../core/daily');
 const { drawBitmap } = require('../../render/sprite');
 const { frameAt } = require('../../render/animation');
 const { drawStatusBar, drawNarration, COLOR_PIXEL } = require('../../render/ui');
@@ -45,6 +46,7 @@ function spriteForPet(pet) {
 }
 
 const MAIN_MENU = [
+  { id: 'daily',        label: '今日',  icon: 'star' },
   { id: 'feed',         label: '喂食',  icon: 'feed' },
   { id: 'pet',          label: '摸摸',  icon: 'pet' },
   { id: 'play',         label: '玩耍',  icon: 'play' },
@@ -115,9 +117,13 @@ Page({
     if (pet && player) {
       this.setData({ pet, player });
       this._refreshIndicators();
-      // 启动时检查一遍成就
       const newly = ach.checkAchievements(player, pet);
-      if (newly.length) this._persist();
+      // 登入礼
+      const giftResult = daily.claimDailyGift(player);
+      if (giftResult.success) {
+        this._setNarr(giftResult.message);
+      }
+      if (newly.length || giftResult.success) this._persist();
     } else if (retry < 10) {
       setTimeout(() => this._syncFromApp(retry + 1), 200);
     }
@@ -263,6 +269,22 @@ Page({
       if (list.length === 0) return this._setNarr('暂无可去的地方');
       return this.setData({ view: 'map_menu', cursor: 0, submenu: list });
     }
+    if (item.id === 'daily') {
+      const tasks = daily.listTasks(player);
+      const items = tasks.map(t => ({
+        icon: t.done ? 'star' : 'sleep',
+        label: `${t.done ? '✓' : '·'} ${t.label} (${t.progress}/${t.count})`,
+        dim: !t.done
+      }));
+      items.push({
+        icon: 'shop',
+        label: player.daily.rewardClaimed ? '今日奖励已领' : '领取奖励 +30 豆',
+        dim: player.daily.rewardClaimed,
+        id: 'daily:claim'
+      });
+      this._dailyClaimIdx = items.length - 1;
+      return this.setData({ view: 'daily_list', cursor: 0, submenu: items });
+    }
     if (item.id === 'encyclopedia') {
       return this.setData({
         view: 'encyc_menu', cursor: 0,
@@ -356,12 +378,23 @@ Page({
       const boost = mode === 'double' ? { doubleDrop: true } : {};
       const r = exploration.depart(player, pet, this._pendingMapId, { now: Date.now(), boost });
       this._setNarr(r.message);
-      // 首次出门成就
-      if (r.success) ach.unlockAchievement(player, 'first_explore');
+      if (r.success) {
+        ach.unlockAchievement(player, 'first_explore');
+        daily.progressTask(player, 'explore');
+      }
       this._persist();
       this.setData({ view: 'idle', cursor: 0, submenu: [] });
     } else if (item.id === 'loot:ok') {
       this.setData({ view: 'idle', cursor: 0, submenu: [], narration: '它静静地呼吸着…' });
+    }
+
+    // daily list 中的"领取奖励"项
+    if (this.data.view === 'daily_list' && this.data.cursor === this._dailyClaimIdx) {
+      const r = daily.tryClaimReward(this.data.player);
+      this._setNarr(r.message);
+      this._persist();
+      // 重拉列表
+      return this._selectMenu({ id: 'daily' });
     }
   },
 
@@ -378,8 +411,14 @@ Page({
     const dialog = pickDialog(type, pet.personality);
     this._setNarr(dialog || result.message);
     this._triggerAnim(type);
-    if (type === 'feed') ach.unlockAchievement(player, 'first_feed');
-    // 升级或进化（动作可能让经验涨进新阶段）
+    if (type === 'feed') {
+      ach.unlockAchievement(player, 'first_feed');
+      daily.progressTask(player, 'feed');
+    }
+    if (type === 'pet') {
+      daily.progressTask(player, 'pet');
+    }
+    // 升级或进化
     if (pet.level > beforeLevel) this._triggerLevelUp(pet.level);
     const evolvedNow = tryEvolve(pet, { now: Date.now() });
     if (evolvedNow || pet.stage !== beforeStage || pet.branch !== beforeBranch) {
@@ -642,8 +681,7 @@ Page({
         x: 6, y: contentTop, width: w - 12, height: contentH,
         cols: 3, iconScale: 3
       });
-    } else if (view === 'encyc_ach_list') {
-      // 成就列表：icon + 标签
+    } else if (view === 'encyc_ach_list' || view === 'daily_list') {
       drawIconList(ctx, this.data.submenu, this.data.cursor, {
         x: 12, y: contentTop + 4,
         width: w - 24, lineHeight: 30, fontSize: 15,
