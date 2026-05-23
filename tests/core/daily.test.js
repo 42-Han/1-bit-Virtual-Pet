@@ -20,6 +20,13 @@ describe('checkAndReset', () => {
     expect(p.daily.rewardClaimed).toBe(false);
   });
 
+  test('日期变化时同步重置宠物经验日上限', () => {
+    const p = basePlayer();
+    const pet = { daily: { feed: 30, pet: 10, play: 50 } };
+    daily.checkAndReset(p, '2026-01-02', pet);
+    expect(pet.daily).toEqual({ feed: 0, pet: 0, play: 0 });
+  });
+
   test('同一天再次调用 → 不重置', () => {
     const p = basePlayer();
     p.daily = { dateStr: '2026-01-02', tasks: { feed: 1 }, claimed: true, rewardClaimed: false };

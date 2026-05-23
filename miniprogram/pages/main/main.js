@@ -13,6 +13,7 @@ const lc = require('../../core/lifecycle');
 const daily = require('../../core/daily');
 const { useItem } = require('../../core/useItem');
 const { listRecipes, craft } = require('../../core/recipes');
+const onboarding = require('../../core/onboarding');
 const { drawBitmap } = require('../../render/sprite');
 const { frameAt } = require('../../render/animation');
 const { drawStatusBar, drawNarration, COLOR_PIXEL } = require('../../render/ui');
@@ -119,15 +120,21 @@ Page({
     const pet = app.globalData && app.globalData.pet;
     const player = app.globalData && app.globalData.player;
     if (pet && player) {
+      onboarding.ensureOnboarding(player);
+      const firstRun = !onboarding.isDone(player);
       this.setData({ pet, player });
       this._refreshIndicators();
       const newly = ach.checkAchievements(player, pet);
       // 登入礼
-      const giftResult = daily.claimDailyGift(player);
-      if (giftResult.success) {
+      const giftResult = firstRun ? { success: false } : daily.claimDailyGift(player);
+      if (firstRun) {
+        const step = onboarding.currentStep(player);
+        this.setData({ view: 'onboarding', cursor: 0, submenu: [] });
+        this._setNarr(step.hint);
+      } else if (giftResult.success) {
         this._setNarr(giftResult.message);
       }
-      if (newly.length || giftResult.success) this._persist();
+      if (newly.length || giftResult.success || firstRun) this._persist();
     } else if (retry < 10) {
       setTimeout(() => this._syncFromApp(retry + 1), 200);
     }
@@ -148,6 +155,11 @@ Page({
     if (view === 'play_game') {
       if (key === 'B') this._onPlayHit();
       else if (key === 'C') this._endPlayGame(true);
+      return;
+    }
+
+    if (view === 'onboarding') {
+      if (key === 'B') this._advanceOnboarding();
       return;
     }
 
@@ -258,13 +270,13 @@ Page({
     if (item.id === 'item') {
       // 道具菜单：医药 + 材料 + 合成产物（items 类）
       const meds = inv.list(player, 'medicines').map(({ id, count }) => ({
-        id: 'med:' + id, label: `${id} ×${count}（药品）`
+        id: 'med:' + id, icon: 'medicine', label: `${id} ×${count}（药品）`
       }));
       const mats = inv.list(player, 'materials').map(({ id, count }) => ({
-        id: 'mat:' + id, label: `${ITEMS[id] ? ITEMS[id].name : id} ×${count}`
+        id: 'mat:' + id, icon: id, label: `${ITEMS[id] ? ITEMS[id].name : id} ×${count}`
       }));
       const useables = inv.list(player, 'items').map(({ id, count }) => ({
-        id: 'usable:' + id, label: `${id} ×${count}`
+        id: 'usable:' + id, icon: id, label: `${ITEMS[id] ? ITEMS[id].name : id} ×${count}`
       }));
       const list = [...meds, ...mats, ...useables];
       if (list.length === 0) return this._setNarr('道具栏空空如也');
@@ -284,6 +296,7 @@ Page({
     if (item.id === 'shop') {
       const list = shopList(player).map(s => ({
         id: 'shop:' + s.id,
+        icon: s.category === 'medicines' ? 'medicine' : s.id,
         label: `${s.name} ${s.price}豆`
       }));
       return this.setData({ view: 'shop_menu', cursor: 0, submenu: list });
@@ -296,6 +309,8 @@ Page({
         .filter(m => pet.level >= m.unlockLevel)
         .map(m => ({
           id: 'map:' + m.id,
+          icon: 'explore',
+          mapId: m.id,
           label: `${m.name} (Lv${m.unlockLevel}↑, ${Math.round(m.durationMs / 60000)}min, 能量${m.energyCost})`
         }));
       if (list.length === 0) return this._setNarr('暂无可去的地方');
@@ -394,8 +409,11 @@ Page({
       // 重拉道具列表
       return this._selectMenu({ id: 'item' });
     } else if (item.id.startsWith('usable:')) {
-      // 暂时仅显示描述（未来可绑定使用效果）
-      this._setNarr('道具暂不能直接使用');
+      const usableId = item.id.slice(7);
+      const r = useItem(player, this.data.pet, usableId);
+      this._setNarr(r.message);
+      this._persist();
+      return this._selectMenu({ id: 'item' });
     } else if (item.id.startsWith('craft:')) {
       const recipeId = item.id.slice(6);
       const r = craft(player, recipeId);
@@ -578,9 +596,12 @@ Page({
       pet.stats.energy = Math.max(0, pet.stats.energy - 5);
       const baseExp = 5;
       const bonus = game.hits.perfect * 2 + game.hits.good * 1;
+      const toyBuff = this._consumeBuff('tin_toy');
+      const multiplier = toyBuff ? 2 : 1;
       const { gainExp } = require('../../core/xp');
-      gainExp(pet, baseExp + bonus, 'play');
-      this._setNarr(`完美 ${game.hits.perfect} · 良好 ${game.hits.good} · 失误 ${game.hits.miss}（经验 +${baseExp + bonus}）`);
+      const expGain = (baseExp + bonus) * multiplier;
+      gainExp(pet, expGain, 'play');
+      this._setNarr(`完美 ${game.hits.perfect} · 良好 ${game.hits.good} · 失误 ${game.hits.miss}（经验 +${expGain}${toyBuff ? '·玩具' : ''}）`);
       this._triggerAnim('play');
     } else {
       this._setNarr('结束游戏');
@@ -667,6 +688,46 @@ Page({
 
   _setNarr(text) { this.setData({ narration: text }); },
 
+  _advanceOnboarding() {
+    const { player, pet } = this.data;
+    const step = onboarding.currentStep(player);
+
+    if (step.id === 'egg') {
+      this._onEggTap();
+      if (pet.stage !== 'egg') onboarding.advance(player);
+      else {
+        this.setData({ view: 'onboarding' });
+        this._persist();
+        return;
+      }
+    } else if (step.id === 'feed') {
+      const r = applyAction(player, pet, 'feed', { foodId: 'basic_meal' });
+      if (!r.success) {
+        inv.add(player, 'foods', 'basic_meal', 1);
+        applyAction(player, pet, 'feed', { foodId: 'basic_meal' });
+      }
+      this._triggerAnim('feed');
+      onboarding.advance(player);
+    } else if (step.id === 'pet') {
+      applyAction(player, pet, 'pet');
+      this._triggerAnim('pet');
+      onboarding.advance(player);
+    } else if (step.id === 'explore') {
+      onboarding.complete(player);
+      this.setData({ view: 'idle', cursor: 0, submenu: [] });
+      this._setNarr('它在屏幕里等你。按 A 打开菜单');
+      this._persist();
+      return;
+    } else {
+      onboarding.advance(player);
+    }
+
+    const next = onboarding.currentStep(player);
+    this.setData({ player, pet, view: onboarding.isDone(player) ? 'idle' : 'onboarding', cursor: 0, submenu: [] });
+    this._setNarr(next.hint);
+    this._persist();
+  },
+
   _onEggTap() {
     const pet = this.data.pet;
     pet.eggTaps += 1;
@@ -733,10 +794,10 @@ Page({
       indicators: {
         hunger: pet.stats.hunger < 30,
         sleepy: pet.stats.energy < 30,
-        warning: pet.stats.health < 30 || (pet.diseases || []).length > 0 || pet.status === 'sleeping',
+        warning: pet.stats.health < 30 || pet.cleanliness < 20 || (pet.diseases || []).length > 0 || pet.status === 'sleeping',
         message: messageActive
       },
-      ledAlert: pet.stats.health < 30 || pet.status === 'sleeping'
+      ledAlert: pet.stats.health < 30 || pet.cleanliness < 20 || pet.status === 'sleeping'
     });
   },
 
@@ -808,28 +869,30 @@ Page({
     }
 
     const NARR_H = 36;
-    const contentTop = 56;
+    const contentTop = 64;
     const contentBottom = h - NARR_H;
     const contentH = contentBottom - contentTop;
 
     // 状态条用平滑值
     this._updateDisplayStats();
     const renderPet = { ...pet, stats: this._displayStats || pet.stats };
-    drawStatusBar(ctx, renderPet, { x: 0, y: 0, width: w, height: 32 });
+    drawStatusBar(ctx, renderPet, { x: 0, y: 0, width: w, height: 40 });
 
     const beans = this.data.player ? this.data.player.currency.beans : 0;
     ctx.fillStyle = COLOR_PIXEL;
-    ctx.font = 'bold 14px sans-serif';
+    ctx.font = 'bold 13px sans-serif';
     ctx.textBaseline = 'top';
     ctx.textAlign = 'right';
-    ctx.fillText(`怪豆 ${beans}`, w - 8, 36);
+    ctx.fillText(`怪豆 ${beans}`, w - 8, 45);
     ctx.textAlign = 'left';
 
     const view = this.data.view;
     const exploring = exploration.isExplorationActive(pet) && !exploration.isExplorationComplete(pet, Date.now());
     const explorationDone = exploration.isExplorationComplete(pet, Date.now());
 
-    if (view === 'idle' || pet.stage === 'egg') {
+    if (view === 'onboarding') {
+      this._renderOnboarding(ctx, w, contentTop, contentBottom);
+    } else if (view === 'idle' || pet.stage === 'egg') {
       const cy = contentTop + contentH / 2;
       if (pet.status === 'sleeping') {
         ctx.fillStyle = COLOR_PIXEL;
@@ -865,12 +928,8 @@ Page({
         const sprite = spriteForPet(pet);
         const t = Date.now() - this._startTime;
         const frame = frameAt(sprite, t);
-        const baseScale = Math.min(
-          Math.floor((w * 0.6) / sprite.width),
-          Math.floor((contentH * 0.85) / sprite.height)
-        );
         const anim = this._getAnimOffset();
-        const scale = Math.max(1, Math.round(baseScale * anim.scale));
+        const scale = Math.max(1, Math.round(this._spriteScale(sprite, w, contentH) * anim.scale));
         const px = (w - sprite.width * scale) / 2 + anim.x;
         const py = contentTop + (contentH - sprite.height * scale) / 2 + anim.y;
 
@@ -887,21 +946,43 @@ Page({
       }
     } else if (view === 'main_menu') {
       drawGridMenu(ctx, MAIN_MENU, this.data.cursor, {
-        x: 6, y: contentTop, width: w - 12, height: contentH,
-        cols: 3, iconScale: 3
+        x: 8, y: contentTop + 2, width: w - 16, height: contentH - 4,
+        cols: 3, iconScale: 2
       });
     } else if (view === 'play_game') {
       this._renderPlayGame(ctx, w, h, contentTop, contentBottom);
-    } else if (view === 'encyc_ach_list' || view === 'daily_list' || view === 'craft_menu') {
-      // craft_menu items lack icon — use a placeholder
+    } else if (view === 'encyc_ach_list' || view === 'daily_list' || view === 'craft_menu' ||
+               view === 'item_menu' || view === 'shop_menu') {
+      // 给缺失 icon 的项填占位
       const items = this.data.submenu.map(it => ({
         ...it,
         icon: it.icon || (it.id && it.id.startsWith('craft:') ? 'shop' : 'star')
       }));
       drawIconList(ctx, items, this.data.cursor, {
         x: 12, y: contentTop + 4,
-        width: w - 24, lineHeight: 30, fontSize: 15,
-        maxHeight: contentH - 8, iconScale: 2
+        width: w - 24, lineHeight: 36, fontSize: 14,
+        maxHeight: contentH - 8, iconScale: 1, iconBox: 32
+      });
+    } else if (view === 'map_menu') {
+      // map_menu：上方场景预览，下方地图列表；避免横向挤压导致文字变糊
+      const items = this.data.submenu;
+      const previewH = Math.min(86, Math.floor(contentH * 0.42));
+      const sel = items[this.data.cursor];
+      if (sel && sel.mapId) {
+        try {
+          const art = require('../../data/map_arts/' + sel.mapId);
+          const scale = Math.min(Math.floor((w - 28) / art.width), Math.floor(previewH / art.height));
+          const eff = Math.max(1, scale);
+          const ax = Math.floor((w - art.width * eff) / 2);
+          const ay = contentTop + Math.floor((previewH - art.height * eff) / 2);
+          const drawBitmap = require('../../render/sprite').drawBitmap;
+          drawBitmap(ctx, art.frames[0].bitmap, { x: ax, y: ay, scale: eff, color: COLOR_PIXEL });
+        } catch (e) { /* art missing, skip */ }
+      }
+      drawIconList(ctx, items, this.data.cursor, {
+        x: 12, y: contentTop + previewH + 6,
+        width: w - 24, lineHeight: 28, fontSize: 13,
+        maxHeight: contentH - previewH - 8, iconScale: 1, iconBox: 22
       });
     } else {
       const items = this._currentItems().map(it => it.label);
@@ -929,6 +1010,7 @@ Page({
     }
 
     // 叙事区文字（无分隔线）
+    if (pet.cleanliness < 35) this._renderDirt(ctx, w, contentTop, contentBottom, pet.cleanliness);
     drawNarration(ctx, this.data.narration, { x: 10, y: contentBottom + NARR_H / 2, maxWidth: w - 20 });
 
     // 进化仪式（覆盖一切）
@@ -952,5 +1034,82 @@ Page({
         drawLevelUp(ctx, progress, w, h, this._levelUpAnim.level);
       }
     }
+  },
+
+  _renderOnboarding(ctx, w, top, bottom) {
+    const step = onboarding.currentStep(this.data.player);
+    ctx.fillStyle = COLOR_PIXEL;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    ctx.font = 'bold 18px sans-serif';
+    ctx.fillText(step.title, w / 2, top + 10);
+
+    ctx.font = '15px sans-serif';
+    const lines = wrapCanvasText(ctx, step.text, w - 34);
+    let y = top + 44;
+    for (const line of lines) {
+      ctx.fillText(line, w / 2, y);
+      y += 23;
+    }
+
+    const pet = this.data.pet;
+    if (pet && (step.id === 'egg' || step.id === 'feed' || step.id === 'pet' || step.id === 'explore')) {
+      const sprite = spriteForPet(pet);
+      const frame = frameAt(sprite, Date.now() - this._startTime);
+      const scale = this._spriteScale(sprite, w, bottom - top, true);
+      const px = (w - sprite.width * scale) / 2;
+      const py = Math.min(bottom - sprite.height * scale - 18, top + 112);
+      drawBitmap(ctx, frame.bitmap, { x: px, y: py, scale, color: COLOR_PIXEL });
+    }
+
+    ctx.font = '13px sans-serif';
+    ctx.fillText(step.hint, w / 2, bottom - 22);
+    ctx.textAlign = 'left';
+  },
+
+  _spriteScale(sprite, w, contentH, compact = false) {
+    const maxW = compact ? w * 0.42 : w * 0.62;
+    const maxH = compact ? contentH * 0.42 : contentH * 0.66;
+    const scale = Math.min(Math.floor(maxW / sprite.width), Math.floor(maxH / sprite.height));
+    return Math.max(compact ? 1 : 2, scale);
+  },
+
+  _consumeBuff(id) {
+    const pet = this.data.pet;
+    if (!pet.buffs) pet.buffs = [];
+    const idx = pet.buffs.findIndex(b => b.id === id);
+    if (idx === -1) return false;
+    const buff = pet.buffs[idx];
+    buff.uses = (buff.uses || 1) - 1;
+    if (buff.uses <= 0) pet.buffs.splice(idx, 1);
+    return true;
+  },
+
+  _renderDirt(ctx, w, top, bottom, cleanliness) {
+    const strength = Math.max(0, 35 - cleanliness);
+    ctx.fillStyle = 'rgba(46, 61, 42, 0.22)';
+    for (let i = 0; i < strength; i += 4) {
+      const x = (17 + i * 37) % (w - 18) + 6;
+      const y = top + ((i * 23) % Math.max(1, bottom - top - 12)) + 4;
+      const s = i % 3 === 0 ? 3 : 2;
+      ctx.fillRect(x, y, s, s);
+    }
   }
 });
+
+function wrapCanvasText(ctx, text, maxWidth) {
+  const chars = String(text).split('');
+  const lines = [];
+  let line = '';
+  for (const ch of chars) {
+    const next = line + ch;
+    if (ctx.measureText(next).width > maxWidth && line) {
+      lines.push(line);
+      line = ch;
+    } else {
+      line = next;
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}

@@ -73,6 +73,26 @@ describe('useItem · curio', () => {
   });
 });
 
+describe('useItem · crafted tools', () => {
+  test('铁皮玩具 → 消耗道具并添加一次性玩耍 buff', () => {
+    const s = makeState();
+    s.player.inventory.items.tin_toy = 1;
+    const r = useItem(s.player, s.pet, 'tin_toy');
+    expect(r.success).toBe(true);
+    expect(inv.count(s.player, 'items', 'tin_toy')).toBe(0);
+    expect(s.pet.buffs).toContainEqual({ id: 'tin_toy', uses: 1 });
+  });
+
+  test('信号接收器 → 触发消息事件并解锁图鉴线索', () => {
+    const s = makeState();
+    s.player.inventory.items.signal_receiver = 1;
+    const r = useItem(s.player, s.pet, 'signal_receiver');
+    expect(r.success).toBe(true);
+    expect(s.player.flags.heard_first_signal).toBe(true);
+    expect(s.player.encyclopedia.items).toContain('whisper_record');
+  });
+});
+
 describe('useItem · part', () => {
   test('零件单独使用 → 拒绝，提示去合成', () => {
     const s = makeState();

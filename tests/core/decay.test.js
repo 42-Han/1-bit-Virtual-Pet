@@ -42,6 +42,7 @@ describe('applyDecay', () => {
       status: 'alive',
       level: 1,
       stats: { hunger: 80, energy: 80, health: 100 },
+      cleanliness: 100,
       buffs: [],
       diseases: [],
       lastUpdate: 0,
@@ -66,6 +67,7 @@ describe('applyDecay', () => {
     const pet = basePet({ status: 'sleeping' });
     applyDecay(pet, 24 * 60 * 60 * 1000);
     expect(pet.stats).toEqual({ hunger: 80, energy: 80, health: 100 });
+    expect(pet.cleanliness).toBe(100);
   });
 
   test('蛋阶段完全不衰减（蛋是孵化仪式，不计时）', () => {
@@ -103,5 +105,17 @@ describe('applyDecay', () => {
     applyDecay(pet, 999 * 60 * 60 * 1000);
     expect(pet.stats.hunger).toBe(0);
     expect(pet.stats.energy).toBeGreaterThanOrEqual(0);
+  });
+
+  test('清洁度会慢速下降', () => {
+    const pet = basePet();
+    applyDecay(pet, 90 * 60 * 1000);
+    expect(pet.cleanliness).toBe(99);
+  });
+
+  test('清洁度太低会逐步影响健康', () => {
+    const pet = basePet({ cleanliness: 10 });
+    applyDecay(pet, 3 * 60 * 60 * 1000);
+    expect(pet.stats.health).toBe(99);
   });
 });

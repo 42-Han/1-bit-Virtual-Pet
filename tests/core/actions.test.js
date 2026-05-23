@@ -101,6 +101,15 @@ describe('applyAction · play', () => {
     expect(r.success).toBe(false);
     expect(s.pet.stats.energy).toBe(3);
   });
+
+  test('铁皮玩具 buff 会让下一次玩耍经验翻倍并被消耗', () => {
+    const s = makeState();
+    s.pet.buffs.push({ id: 'tin_toy', uses: 1 });
+    const r = applyAction(s.player, s.pet, 'play');
+    expect(r.success).toBe(true);
+    expect(s.pet.exp).toBe(10);
+    expect(s.pet.buffs).toEqual([]);
+  });
 });
 
 describe('applyAction · clean', () => {

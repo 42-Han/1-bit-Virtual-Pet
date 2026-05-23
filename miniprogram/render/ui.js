@@ -1,7 +1,7 @@
 const COLOR_PIXEL = '#2E3D2A';
 
 /**
- * 心形像素 7×6，1-bit 经典 Tamagotchi 风
+ * 心形像素 7×6，1-bit 经典 Tamagotchi 风（PNG → 1bit 转换结果，与手绘版本一致）
  */
 const HEART_BITMAP = [
   [0,1,1,0,1,1,0],
@@ -55,39 +55,41 @@ function drawPixelArt(ctx, bitmap, x, y, scale, color) {
  */
 function drawStatusBar(ctx, pet, { x, y, width, height }) {
   ctx.fillStyle = COLOR_PIXEL;
-  ctx.font = 'bold 15px sans-serif';
+  ctx.font = 'bold 14px sans-serif';
   ctx.textBaseline = 'middle';
 
-  const cy = y + height / 2 - 2;  // Lv 文字基线与图标对齐
-  // 所有像素图标统一 scale，统一基线，确保对齐
+  const topY = y + 7;
+  const barY = y + 26;
   const SCALE = 2;
-  const ICON_H = 6 * SCALE;            // 12px（心、碗、闪电都是 6 行高）
-  const iconTopY = y + (height - ICON_H) / 2 - 2;  // 整体上移 2px，视觉更紧凑
-  const barH = ICON_H;
-  const barY = iconTopY;
+  const ICON_H = 6 * SCALE;
+  const iconTopY = topY - ICON_H / 2;
 
-  // 等级
-  ctx.fillText(`Lv ${pet.level}`, x + 6, cy);
+  ctx.fillText(`Lv ${pet.level}`, x + 6, topY);
 
-  // 心数（HEART 7×6）
   const heartW = 7 * SCALE;
-  const heartGap = 4;
+  const heartGap = 3;
   const heartCount = Math.max(0, Math.min(3, Math.ceil(pet.stats.health / 33.34)));
   for (let i = 0; i < heartCount; i++) {
-    drawPixelArt(ctx, HEART_BITMAP, x + 48 + i * (heartW + heartGap), iconTopY, SCALE, COLOR_PIXEL);
+    drawPixelArt(ctx, HEART_BITMAP, x + 44 + i * (heartW + heartGap), iconTopY, SCALE, COLOR_PIXEL);
   }
 
-  // 饱食：碗图标 7×6 + 进度条
-  const foodIconW = 7 * SCALE;
-  const foodX = x + width - 122;
-  drawPixelArt(ctx, FOOD_ICON, foodX, iconTopY, SCALE, COLOR_PIXEL);
-  drawBar(ctx, pet.stats.hunger / 100, foodX + foodIconW + 3, barY, 36, barH);
+  const barH = 9;
+  const labelY = barY + barH / 2;
+  ctx.font = '10px sans-serif';
 
-  // 能量：闪电图标 5×6 + 进度条
+  const foodIconW = 7 * SCALE;
+  const foodX = x + 6;
+  drawPixelArt(ctx, FOOD_ICON, foodX, barY - 1, SCALE, COLOR_PIXEL);
+  drawBar(ctx, pet.stats.hunger / 100, foodX + foodIconW + 3, barY, 42, barH);
+
   const boltIconW = 5 * SCALE;
-  const boltX = x + width - 56;
-  drawPixelArt(ctx, BOLT_ICON, boltX, iconTopY, SCALE, COLOR_PIXEL);
-  drawBar(ctx, pet.stats.energy / 100, boltX + boltIconW + 3, barY, 36, barH);
+  const boltX = x + 76;
+  drawPixelArt(ctx, BOLT_ICON, boltX, barY - 1, SCALE, COLOR_PIXEL);
+  drawBar(ctx, pet.stats.energy / 100, boltX + boltIconW + 3, barY, 42, barH);
+
+  const clean = typeof pet.cleanliness === 'number' ? pet.cleanliness : 100;
+  ctx.fillText('清', x + 146, labelY);
+  drawBar(ctx, clean / 100, x + 160, barY, 42, barH);
 }
 
 function drawBar(ctx, ratio, x, y, w, h) {
@@ -104,7 +106,7 @@ function drawBar(ctx, ratio, x, y, w, h) {
 
 function drawNarration(ctx, text, { x, y, maxWidth }) {
   ctx.fillStyle = COLOR_PIXEL;
-  ctx.font = '17px sans-serif';
+  ctx.font = '15px sans-serif';
   ctx.textBaseline = 'middle';
   ctx.fillText(`> ${text}`, x, y, maxWidth);
 }

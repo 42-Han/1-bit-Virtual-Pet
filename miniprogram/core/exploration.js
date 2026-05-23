@@ -4,6 +4,7 @@ const { rollDrop } = require('./drops');
 const { maybeRollEvent } = require('./events');
 const inv = require('./inventory');
 const { addBeans } = require('./currency');
+const enc = require('./encyclopedia');
 
 function depart(player, pet, mapId, { now, boost = {} } = {}) {
   const map = MAPS[mapId];
@@ -75,6 +76,7 @@ function applyEventEffect(event, player, pet) {
   }
   if (e.cleanlinessLoss) pet.cleanliness = Math.max(0, pet.cleanliness - e.cleanlinessLoss);
   if (e.extraEnergyLoss) pet.stats.energy = Math.max(0, pet.stats.energy - e.extraEnergyLoss);
+  if (e.unlockEntry) enc.addItem(player, e.unlockEntry);
 }
 
 function randInt(lo, hi, rng) {

@@ -12,13 +12,19 @@ function todayStr(now = Date.now()) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-function checkAndReset(player, dateStr = todayStr()) {
+function resetPetDailyCaps(pet) {
+  if (!pet) return;
+  pet.daily = { feed: 0, pet: 0, play: 0 };
+}
+
+function checkAndReset(player, dateStr = todayStr(), pet = null) {
   if (!player.daily) player.daily = { dateStr: '', tasks: {}, claimed: false, rewardClaimed: false };
   if (player.daily.dateStr === dateStr) return { reset: false };
   player.daily.dateStr = dateStr;
   player.daily.tasks = {};
   player.daily.claimed = false;
   player.daily.rewardClaimed = false;
+  resetPetDailyCaps(pet);
   return { reset: true };
 }
 
@@ -56,4 +62,4 @@ function listTasks(player) {
   }));
 }
 
-module.exports = { checkAndReset, claimDailyGift, progressTask, tryClaimReward, listTasks, todayStr, TASKS };
+module.exports = { checkAndReset, claimDailyGift, progressTask, tryClaimReward, listTasks, todayStr, TASKS, resetPetDailyCaps };

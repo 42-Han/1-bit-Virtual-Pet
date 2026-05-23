@@ -31,5 +31,9 @@ module.exports = {
   silent_eye_event: {
     text: '它和那只眼对视了很久。你感到房间外有谁也在看着',
     reward: { beans: 80, exp: 50, unlockFlag: 'seen_silent_eye' }
+  },
+  signal_receiver_event: {
+    text: '接收器响了三下。屏幕上出现一句话：别让它独自做太久的梦',
+    reward: { beans: 25, exp: 20, unlockFlag: 'heard_first_signal', unlockItem: 'whisper_record' }
   }
 };

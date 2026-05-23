@@ -5,7 +5,8 @@ function makeState(petOverrides = {}) {
     player: {
       currency: { beans: 0 },
       inventory: { foods: {}, medicines: {}, items: {}, materials: {}, mementos: [] },
-      flags: {}
+      flags: {},
+      encyclopedia: { creatures: [], items: [], achievements: [] }
     },
     pet: {
       stage: 'larva',
@@ -138,5 +139,14 @@ describe('complete', () => {
     exp.complete(s.player, s.pet, { now: 1000 + 30 * 60 * 1000, rng: () => 0.05 });
     const totalMaterials = Object.values(s.player.inventory.materials).reduce((a, b) => a + b, 0);
     expect(totalMaterials).toBeGreaterThan(0);
+  });
+
+  test('中立探索事件可解锁物品图鉴线索', () => {
+    const s = makeState();
+    exp.depart(s.player, s.pet, 'window_outside', { now: 1000 });
+    const rngValues = [0.05, 0.5, 0.01, 0.01, 0.4, 0.01];
+    const rng = () => rngValues.shift() ?? 0;
+    exp.complete(s.player, s.pet, { now: 1000 + 30 * 60 * 1000, rng });
+    expect(s.player.encyclopedia.items).toContain('whisper_record');
   });
 });

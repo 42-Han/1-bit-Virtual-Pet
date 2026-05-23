@@ -19,8 +19,8 @@
 
   <!-- 顶部贴纸条 -->
   <view class="sticker-bar">
-    <text class="sticker-text">样本 047 · 批次 B-12</text>
-    <text class="sticker-text-warn">⚠ 生物危害</text>
+    <text class="sticker-text">AMBER 047 · 拾得终端</text>
+    <text class="sticker-text-warn">请轻拿轻放</text>
   </view>
 
   <!-- 屏幕区域 -->

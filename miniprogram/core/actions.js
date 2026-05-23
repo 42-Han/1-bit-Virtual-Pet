@@ -60,8 +60,10 @@ function doHug(player, pet) {
 function doPlay(player, pet) {
   if (pet.stats.energy < 5) return { success: false, message: '它太累了，玩不动' };
   pet.stats.energy -= 5;
-  gainExp(pet, 5, 'play');
-  return { success: true, message: '你和它玩了一会儿' };
+  const toyBuff = consumeBuff(pet, 'tin_toy');
+  const exp = toyBuff ? 10 : 5;
+  gainExp(pet, exp, 'play');
+  return { success: true, message: toyBuff ? '铁皮玩具转了一圈，它玩得很开心' : '你和它玩了一会儿' };
 }
 
 function doClean(player, pet) {
@@ -92,6 +94,16 @@ function doUseMedicine(player, pet, { medicineId }) {
     pet.stats.energy = Math.max(pet.stats.energy, 50);
   }
   return { success: true, message: '药品使用成功' };
+}
+
+function consumeBuff(pet, id) {
+  if (!pet.buffs) pet.buffs = [];
+  const idx = pet.buffs.findIndex(b => b.id === id);
+  if (idx === -1) return false;
+  const buff = pet.buffs[idx];
+  buff.uses = (buff.uses || 1) - 1;
+  if (buff.uses <= 0) pet.buffs.splice(idx, 1);
+  return true;
 }
 
 module.exports = { applyAction, FOODS, MEDICINES };

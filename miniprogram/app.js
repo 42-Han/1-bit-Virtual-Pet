@@ -62,7 +62,7 @@ App({
     let player = loadPlayer();
     if (!player) player = defaultPlayer();
     else migratePlayer(player);
-    daily.checkAndReset(player);
+    daily.checkAndReset(player, undefined, pet);
     savePlayer(player);
 
     this.globalData.pet = pet;

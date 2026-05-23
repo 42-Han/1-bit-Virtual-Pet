@@ -20,7 +20,8 @@ function useItem(player, pet, itemId) {
     return { success: false, message: '这是合成原料，去合成台用' };
   }
 
-  if (inv.count(player, 'materials', itemId) <= 0) {
+  const bagCategory = meta.category === 'tool' ? 'items' : 'materials';
+  if (inv.count(player, bagCategory, itemId) <= 0) {
     return { success: false, message: '库存不足' };
   }
 
@@ -63,6 +64,20 @@ function useItem(player, pet, itemId) {
       return { success: true, message: event.text, event };
     }
     return { success: true, message: `${meta.name} 似乎什么都没发生` };
+  }
+
+  if (meta.category === 'tool') {
+    if (!inv.consume(player, 'items', itemId)) return { success: false, message: '库存不足' };
+    if (eff.buffId === 'tin_toy') {
+      if (!pet.buffs) pet.buffs = [];
+      pet.buffs.push({ id: 'tin_toy', uses: 1 });
+      return { success: true, message: '你把铁皮玩具放到它面前。下次玩耍会更尽兴' };
+    }
+    if (eff.eventId) {
+      const event = fireItemEvent(player, pet, eff.eventId);
+      return { success: true, message: event.text, event };
+    }
+    return { success: true, message: `${meta.name} 被轻轻启动了` };
   }
 
   return { success: false, message: '不知道怎么使用这个' };

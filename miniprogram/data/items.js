@@ -39,5 +39,9 @@ module.exports = {
   unnamed_thing:    { name: '不可名状物', rarity: 'common', category: 'curio', useEffect: { eventId: 'unnamed_thing_event' }, desc: '描述这个物品本身就违反描述' },
   unknown_tissue:   { name: '未知组织样本', rarity: 'common', category: 'evolution_material', useEffect: { preferenceVector: 'feast', amount: 2, hunger: 12 }, desc: '在常温下缓慢呼吸' },
   mutation_serum:   { name: '变异试剂',   rarity: 'rare',   category: 'evolution_material', useEffect: { preferenceVector: 'mutation', amount: 5, hunger: 5 }, desc: '推动末段进化分支的关键' },
-  silent_eye:       { name: '沉默之眼',   rarity: 'ultra',  category: 'curio', useEffect: { eventId: 'silent_eye_event' }, desc: '它在看你，但不动' }
+  silent_eye:       { name: '沉默之眼',   rarity: 'ultra',  category: 'curio', useEffect: { eventId: 'silent_eye_event' }, desc: '它在看你，但不动' },
+
+  // crafted tools
+  tin_toy:          { name: '铁皮玩具', rarity: 'crafted', category: 'tool', useEffect: { buffId: 'tin_toy' }, desc: '一次性玩具。下次玩耍会更尽兴' },
+  signal_receiver:  { name: '信号接收器', rarity: 'crafted', category: 'tool', useEffect: { eventId: 'signal_receiver_event' }, desc: '能听见很远很远的短讯' }
 };
